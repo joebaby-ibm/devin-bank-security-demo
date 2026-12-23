@@ -1,5 +1,5 @@
-import { architectureScenarios, assumptions, controls, customers, deployments, hops, notShown, questions, sources, useCases } from './content.js';
-import { alternativeLayouts } from './architecture-maps.js';
+import { architectureScenarios, assumptions, controls, customers, deployments, hops, notShown, questions, sources, useCases } from './content.js?v=dd872a9921dc';
+import { alternativeLayouts } from './architecture-maps.js?v=0dfb4a96a24b';
 
 const $ = id => document.getElementById(id);
 const put = (id, html) => { $(id).innerHTML = html; };
