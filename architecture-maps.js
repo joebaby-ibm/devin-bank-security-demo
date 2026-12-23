@@ -39,7 +39,7 @@ export const alternativeLayouts = {
       box:'0 0 1080 356',
       zones:[['Bank’s AWS account',243,21,227,311],['AWS-managed service',502,21,245,114],['Dedicated tenant VPC',787,137,265,100],['Your bank’s delivery workflow',502,254,550,78]],
       cards:[['source',24,65,174],['input',257,65,199],['transform',516,65,217],['output',257,276,199],['git',516,280,217],['devbox',801,173,237],['ci',801,280,237]],
-      paths:[['01','M 198 86 H 257'],['02','M 456 86 H 516'],['03','M 600 107 V 175 H 390 V 276'],['04','M 456 299 H 516'],['05','M 801 194 H 680 V 280',true],['06','M 733 301 H 801']],
+      paths:[['01','M 198 86 H 257'],['02','M 456 86 H 516'],['03','M 600 107 V 175 H 390 V 276'],['04','M 456 299 H 516'],['05','M 801 194 H 754 V 290 H 733',true],['06','M 733 301 H 801']],
       labels:[['Reviewed import · A16',472,238]],
     },
     mobile: {
