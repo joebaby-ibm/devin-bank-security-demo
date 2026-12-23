@@ -32,10 +32,26 @@ test('the shared diagram contains each flow and use-case hop and never claims a 
   for (const route of [...steps.map(([, ids]) => ids), ...useCases.map(item => item.hops)]) {
     for (const id of route) assert.ok(drawnIds.includes(id), id);
   }
+  assert.ok(steps.every(([, ids]) => ids.length === 1), 'each walkthrough caption must highlight exactly one hop');
+  assert.deepEqual(steps.map(([, [id]]) => id), ['01','02','05','06','03','04','03','05','09']);
   assert.deepEqual(hops.filter(hop => hop.route === 'private').map(hop => hop.to), ['GitLab Self-Managed', 'Artifact repository']);
   assert.equal(useCases.length, 5);
   assert.equal(useCases[0].tag, 'THIS DEMO’S PICK');
   assert.equal(hops.find(hop => hop.id === '04').route, 'stop');
   assert.match(hops.find(hop => hop.id === '04').transport, /Assume public until proven private/);
   assert.doesNotMatch(JSON.stringify(hops), /443\?|TCP 443 proposed|port TBD/);
+});
+
+test('the network map precedes the supporting review tabs and their downloads', () => {
+  const html = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
+  assert.ok(html.indexOf('id="diagram"') < html.indexOf('role="tablist"'));
+  assert.ok(html.includes(`0 of ${hops.length} paths verified private for this bank`));
+  const panels = [...html.matchAll(/<section id="([^"]+)"[^>]+role="tabpanel" aria-labelledby="tab-\1" tabindex="0"( hidden)?>/g)];
+  assert.deepEqual(panels.map(([, id]) => id), ['deployment','controls','ciso','use-cases','assumptions','champion']);
+  for (const [, id, hidden] of panels) {
+    const active = id === 'deployment';
+    assert.equal(!hidden, active);
+    assert.ok(html.includes(`id="tab-${id}" aria-controls="${id}" aria-selected="${active}"`));
+  }
+  for (const file of ['ASSUMPTIONS.md','SOURCES.md','TALK_TRACK.md']) assert.ok(html.includes(`href="./${file}" download`));
 });

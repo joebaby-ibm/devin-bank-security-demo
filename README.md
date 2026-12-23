@@ -1,6 +1,6 @@
 # Devin for banks: Private paths first
 
-Interactive, source-backed portfolio demo for a cloud/platform director or security architect. This application simulates network paths; it does not contact Devin, Slack, GitLab, or any bank resource. Its only external links are user-initiated references and the feedback link.
+Interactive, source-backed network walkthrough for bank engineering and security teams. It simulates a failing-test task from Slack to a GitLab merge request and does not contact Devin, Slack, GitLab, or any bank resource. External links are user-initiated references.
 
 ```sh
 npm test

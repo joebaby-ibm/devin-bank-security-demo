@@ -2,15 +2,15 @@
 
 ### 0:00–0:35 · Start with the decision
 
-“Approve a synthetic-only pilot. Bank code waits on four private-path proofs: intake and access, Bot session handoff, Brain–Devbox transport, and inference. Cognition documents PrivateLink for access to configured bank systems, but that isn’t proof for the full workflow—or for this bank’s configuration.”
+“Start with the map. Approve a pilot using fake data only. Bank code waits on four private-path proofs: intake and access, Bot session handoff, Brain–Devbox transport, and inference. Zero of the nine paths shown are verified for this bank. Cognition documents PrivateLink for access to configured bank systems, but that isn’t proof for the full workflow—or for this bank’s configuration.”
 
 ### 0:35–1:30 · Play the map
 
-“Slack sits outside the bank VPC. Bot and model endpoint nodes are logical because we haven’t confirmed placement. Follow this synthetic Slack message: one failure, one fixture, and an instruction to open a merge request. The Bot starts a child session; it does not inherit the sender’s identity but can use sign-ins granted to it. The Devbox accesses GitLab and pinned artifacts through the documented PrivateLink pattern. Brain–Devbox transport is unproven for this topology. Treat inference as public until proven private, and verify what prompts include, where they go, and what happens during failover. The bank blocks Bot merges in GitLab and lets a human approve only after its CI confirms the result.”
+“Use Step to follow the synthetic Slack message: one failure, one fixture, and a merge request. The Bot starts a session; it doesn’t inherit the sender’s identity but can use sign-ins granted to it. The Brain plans the work. The Devbox runs commands and tests and can use PrivateLink to reach configured bank services. Pause at inference: that’s the Brain sending a prompt to an AI model and getting an answer. The prompt can include code, test output, or logs. Treat that route as public until proven private; we haven’t confirmed where the model endpoint is or what happens during failover. The final step is the bank’s decision: CI checks the fix and a human decides whether to merge.”
 
 ### 1:30–2:15 · Qualify the deployment
 
-“Cognition documents two cloud deployment models. Enterprise Cloud’s public or IP-allowlisted setup doesn’t fit. Customer Dedicated Deployment is the candidate: PrivateLink can keep traffic to configured services off the public internet. Outposts is an execution option, not a third model; planning and inference still run in Devin’s cloud. I’d ask for route evidence, a live-session containment drill, and a contract-specific retention matrix. SOC 2 and encryption at rest matter, but neither answers the routing question.”
+“Open the Deployment tab. Cognition documents two cloud deployment models. Enterprise Cloud’s public or IP-allowlisted setup doesn’t fit. Customer Dedicated Deployment is the candidate: PrivateLink can keep traffic to configured services off the public internet. Outposts is an execution option, not a third model; planning and inference still run in Devin’s cloud. I’d ask for route evidence, a live-session containment drill, and a contract-specific retention matrix. SOC 2 and encryption at rest matter, but neither answers the routing question.”
 
 ### 2:15–3:00 · Give the champion a next step
 

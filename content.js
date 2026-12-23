@@ -84,12 +84,15 @@ export const notShown = [
 ];
 
 export const steps = [
-  ['Prompt the Bot', ['01'], 'An engineer sends a synthetic Slack message: “Restore the deterministic parser test. Limit the change to the test fixture. Open an MR; do not merge.”'],
-  ['Start a session', ['02','03'], 'The Bot starts a child session. Review effective access, including any personal sign-ins granted to it. The workspace is where Devin works; the Devbox executes code.'],
-  ['Fetch and reproduce', ['05','06'], 'Clone one sandbox GitLab repo and resolve pinned packages from the internal mirror. Run the pre-existing test and capture the failing result.'],
-  ['Plan and verify', ['03','04'], 'Use the Brain/session loop to iterate on the fixture and rerun the suite. Model route is a stop gate for real code; this animation sends no data.'],
-  ['Open a merge request', ['05'], 'Push a branch and open a GitLab merge request. Verify the effective identity: Open pull requests as me is on for the Bot creator by default. The bank prevents Bot merges in GitLab.'],
-  ['Require human approval', ['09'], 'Bank CI reruns the existing suite and the reviewer compares red/green evidence. Only the bank reviewer can merge after the controls pass.'],
+  ['Ask the Bot to fix a test', ['01'], 'An engineer posts a synthetic Slack message: “Fix the parser test; change only the test fixture and open a merge request.” Slack is not approved as a private path.'],
+  ['Start a Devin session', ['02'], 'The Bot hands the request to a new Devin session. The handoff is documented, but its network path is not.'],
+  ['Get the test code', ['05'], 'The Devbox pulls a copy of the sandbox repository from GitLab. Cognition documents a PrivateLink pattern for this access, but the bank has not verified this route.'],
+  ['Get the test dependencies', ['06'], 'The Devbox fetches approved package versions from the bank’s artifact mirror. The same PrivateLink pattern applies; this route and any fallback still need testing.'],
+  ['Run the failing test', ['03'], 'The Brain directs work in the Devbox, which runs the test and returns results. The AWS transport and private path are not confirmed.'],
+  ['Ask the AI model what to change', ['04'], 'The Brain sends a prompt to the AI model and uses the response to decide what to try next.'],
+  ['Apply the fix and rerun the test', ['03'], 'The Devbox edits the fixture and reruns the test; the results go back to the Brain. That connection still needs private-path proof.'],
+  ['Open a merge request', ['05'], 'The Devbox pushes a branch and Devin opens a GitLab merge request for human review. PrivateLink documents service access, not the entire merge-request workflow.'],
+  ['Let the bank decide what merges', ['09'], 'Bank CI reruns the test and a human reviews the before-and-after results. This is a proposed bank workflow; the bank verifies the route and enforces the merge gate.'],
 ];
 
 export const deployments = [
