@@ -103,3 +103,15 @@ test('the page has subpath-safe assets and a 1200×630 link preview', () => {
   assert.match(html, /href="\.\/style\.css"/);
   assert.match(html, /src="\.\/app\.js"/);
 });
+
+test('inactive connectors retain 3:1 contrast against the diagram surfaces', () => {
+  const css = readFileSync(new URL('./style.css', import.meta.url), 'utf8');
+  const [, muted] = css.match(/\.edge\.muted,\.marker\.muted\{color:#([a-f\d]{6})\}/);
+  const luminance = color => color.match(/../g).map(hex => parseInt(hex,16) / 255)
+    .map(channel => channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4)
+    .reduce((sum,channel,index) => sum + channel * [.2126,.7152,.0722][index],0);
+  const surfaces = ['ffffff', ...[...css.matchAll(/\.zone(?:\.tenant)?\{fill:#([a-f\d]{6})/g)].map(match => match[1])];
+  for (const surface of surfaces) {
+    assert.ok((luminance(surface)+.05) / (luminance(muted)+.05) >= 3, surface);
+  }
+});

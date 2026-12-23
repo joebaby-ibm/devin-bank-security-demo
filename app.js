@@ -32,7 +32,7 @@ const edge = (id, d, duplex = false, diagram = 'desktop', routes = hops) => {
   return `<g class="edge ${hop.route}" data-hop="${id}"><title>${hop.from} ${duplex ? '↔' : '→'} ${hop.to}</title><path class="edge-wire" d="${d}" marker-end="url(#arrow-${diagram})" ${duplex ? `marker-start="url(#arrow-${diagram})"` : ''}/></g>`;
 };
 const mobileEdge = (id, d, duplex) => edge(id, d, duplex, 'mobile');
-const markers = diagram => ['','-active'].map(state => `<marker id="arrow-${diagram}${state}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="marker ${state ? 'selected' : ''}" d="M 1 1 L 9 5 L 1 9 z"/></marker>`).join('');
+const markers = diagram => [['',''],['-active','selected'],['-muted','muted']].map(([state,tone]) => `<marker id="arrow-${diagram}${state}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="marker ${tone}" d="M 1 1 L 9 5 L 1 9 z"/></marker>`).join('');
 const mapDescription = 'Slack sends a request to the Devin Bot, which starts a session. The Brain in Cognition’s Cloud sends instructions to the Devbox and prompts to model endpoints. In a Customer Dedicated Deployment, the Devbox can use PrivateLink to access configured bank systems. The Bot and the model endpoints are logical nodes.';
 function drawDedicated() {
 put('diagram', `<svg viewBox="0 0 1080 417" role="img" aria-labelledby="map-title map-desc">
@@ -138,7 +138,8 @@ function drawAlternative(id, scenario) {
 const hopTitle = hop => `${hop.id} · ${hop.label}`;
 const hopDetail = hop => `<details class="hop-detail"><summary>Technical detail</summary><dl><div><dt>Initiator</dt><dd>${annotate(hop.initiator)}</dd></div><div><dt>Transport</dt><dd>${annotate(hop.transport)}</dd></div><div><dt>Data flow</dt><dd>${annotate(hop.data)}</dd></div><div><dt>Auth</dt><dd>${annotate(hop.auth)}</dd></div><div><dt>Encryption</dt><dd>${annotate(hop.crypto)}</dd></div></dl><div class="evidence">${refs(hop.refs)} ${unknowns(hop.assumptions)}</div></details>`;
 const table = (headers, rows) => `<table><thead><tr>${headers.map(text => `<th scope="col">${text}</th>`).join('')}</tr></thead><tbody>${rows.map(row => `<tr><th scope="row">${row[0]}</th>${row.slice(1).map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-put('not-shown', `<h3>Not drawn on the map</h3><div class="table-scroll">${table(['Surface','What to verify'], notShown.map(([label,description,id,links]) => [label,`${description} ${unknowns([id])} <div class="evidence">${refs(links)}</div>`]))}</div>`);
+const connectionLedger = (headers, rows) => `<div class="ledger-table table-scroll">${table(headers, rows)}</div><ul class="ledger-cards" role="list">${rows.map(([title,...cells]) => `<li><p><strong>${title}</strong></p><dl>${cells.map((cell,index) => `<div><dt>${headers[index+1]}</dt><dd>${cell}</dd></div>`).join('')}</dl></li>`).join('')}</ul>`;
+put('not-shown', `<h3>Not drawn on the map</h3>${connectionLedger(['Surface','What to verify'], notShown.map(([label,description,id,links]) => [label,`${description} ${unknowns([id])} <div class="evidence">${refs(links)}</div>`]))}`);
 const deploymentRows = ['Where code lives','Where inference runs','Required egress','Private-only fit'];
 put('deployments', `<table><thead><tr><th scope="col">Decision factor</th>${deployments.map(item => `<th scope="col"><strong>${item.title}</strong><small>${item.type}</small></th>`).join('')}</tr></thead><tbody>${deploymentRows.map((label,index) => `<tr><th scope="row">${label}</th>${deployments.map(item => `<td>${annotate(item.rows[index])}</td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr><th scope="row">Sources</th>${deployments.map(item => `<td>${refs(item.refs)}</td>`).join('')}</tr></tfoot></table>`);
 put('deployments-mobile', deployments.map(item => `<details><summary>${item.title} <span>· ${item.type}</span></summary><div class="answer"><dl>${item.rows.map((description, index) => `<div><dt>${deploymentRows[index]}</dt><dd>${annotate(description)}</dd></div>`).join('')}</dl><div class="evidence">${refs(item.refs)}</div></div></details>`).join(''));
@@ -186,7 +187,7 @@ function selectSetup(id) {
   $('map-technical').open = false;
   $('not-shown').hidden = id !== 'dedicated';
   put('map-references', refs(scenario.refs));
-  put('ledger', table(['Hop and endpoints','Initiator','Protocol / port / route','Data flow','Identity and encryption','Evidence'], scenario.hops.map(hop => [`${hopTitle(hop)}<br>${hop.from} / ${hop.to}`,annotate(hop.initiator), `${annotate(hop.transport)}<br><b>${tone[hop.route]}</b>`,annotate(hop.data),`${annotate(hop.auth)}<br>${annotate(hop.crypto)}`,refs(hop.refs)+unknowns(hop.assumptions)])));
+  put('ledger', connectionLedger(['Hop and endpoints','Initiator','Protocol / port / route','Data flow','Identity and encryption','Evidence'], scenario.hops.map(hop => [`${hopTitle(hop)}<br>${hop.from} / ${hop.to}`,annotate(hop.initiator), `${annotate(hop.transport)}<br><b>${tone[hop.route]}</b>`,annotate(hop.data),`${annotate(hop.auth)}<br>${annotate(hop.crypto)}`,refs(hop.refs)+unknowns(hop.assumptions)])));
   if (id === 'dedicated') drawDedicated();
   else drawAlternative(id, scenario);
   syncStep();
@@ -195,9 +196,10 @@ const drawRoute = (ids, systems = []) => {
   mapPanel.querySelectorAll('[data-system]').forEach(node => node.classList.toggle('pilot-system', systems.includes(node.dataset.system)));
   document.querySelectorAll('[data-hop]').forEach(group => {
     const active = ids.includes(group.dataset.hop);
+    const muted = ids.length > 0 && !active;
     group.classList.toggle('active', active);
-    group.classList.toggle('muted', ids.length > 0 && !active);
-    const marker = `url(#arrow-${group.closest('#mobile-diagram') ? 'mobile' : 'desktop'}${active ? '-active' : ''})`;
+    group.classList.toggle('muted', muted);
+    const marker = `url(#arrow-${group.closest('#mobile-diagram') ? 'mobile' : 'desktop'}${active ? '-active' : muted ? '-muted' : ''})`;
     const path = group.querySelector('.edge-wire');
     path.setAttribute('marker-end', marker);
     if (path.hasAttribute('marker-start')) path.setAttribute('marker-start', marker);

@@ -56,7 +56,7 @@ h1{font-size:clamp(2.3rem,5.5vw,4rem);letter-spacing:-.055em}
 .route-label{font-size:12px;font-weight:690}
 .edge.active,.marker.selected{color:var(--blue)}
 .edge.active .edge-wire{stroke-width:4}
-.edge.muted{opacity:.24}
+.edge.muted,.marker.muted{color:#7d889b}
 .is-playing .edge.active:is(.unknown,.logical,.bank) .edge-wire{animation:signal .85s linear infinite}
 @keyframes signal{to{stroke-dashoffset:-8}}
 .card,.use-detail,.one-pager,.roadmap article{background:white;padding:.8rem 0}
@@ -77,6 +77,7 @@ summary{padding:.7rem .95rem;cursor:pointer;font-weight:760}
 summary:hover{color:var(--blue-dark)}
 .table-scroll{overflow:auto;border:1px solid var(--border);border-radius:10px;background:white}
 .ledger .table-scroll{border-inline:0;border-bottom:0;border-radius:0 0 8px 8px}
+.ledger-cards{display:none}
 table{width:100%;border-collapse:collapse;min-width:600px;text-align:left;font-size:.86rem}
 th,td{padding:.72rem .85rem;vertical-align:top;border-bottom:1px solid var(--border)}
 thead th{background:#eff1f8;color:#34415a;font-size:.73rem;text-transform:uppercase;letter-spacing:.055em}
@@ -168,6 +169,11 @@ td{color:var(--body)}
   #questions{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:767px){
+  .ledger-table{display:none}
+  .ledger-cards{display:grid;gap:.65rem;list-style:none;margin:0;padding:0 .8rem .8rem}
+  .ledger-cards li{border:1px solid var(--border);border-radius:7px;padding:.75rem;font-size:.86rem;overflow-wrap:anywhere}
+  .ledger-cards li>p{color:var(--ink);margin-bottom:.45rem}
+  .ledger-cards dl{display:grid;gap:.45rem}
   .deploy-grid{display:none}
   .deploy-mobile{display:grid}
   .story-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:0 .95rem .75rem}
