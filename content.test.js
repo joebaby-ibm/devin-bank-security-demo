@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { assumptions, controls, customers, deployments, hops, notShown, questions, sources, steps, useCases } from './content.js';
+import { architectureScenarios, assumptions, controls, customers, deployments, hops, notShown, questions, sources, steps, useCases } from './content.js';
+import { alternativeLayouts } from './architecture-maps.js';
 
 test('all vendor references and approval blockers resolve in the app and download registers', () => {
   const sourceRegister = readFileSync(new URL('./SOURCES.md', import.meta.url), 'utf8');
@@ -9,7 +10,7 @@ test('all vendor references and approval blockers resolve in the app and downloa
   const assumptionIds = new Set(assumptions.map(([id]) => id));
   assert.equal(assumptionIds.size, assumptions.length);
   const records = [
-    ...hops, ...deployments, ...useCases,
+    ...Object.values(architectureScenarios).flatMap(scenario => [scenario, ...scenario.hops]), ...deployments, ...useCases,
     ...controls.map(([, , , refs, assumptions]) => ({ refs, assumptions })),
     ...questions.map(([, , refs, assumptions]) => ({ refs, assumptions })),
     ...assumptions.map(([, , , refs]) => ({ refs })),
@@ -22,7 +23,7 @@ test('all vendor references and approval blockers resolve in the app and downloa
   }
   for (const [, url] of Object.values(sources)) assert.ok(sourceRegister.includes(`(${url})`), url);
   for (const id of assumptionIds) assert.ok(assumptionRegister.includes(`| ${id} |`), id);
-  for (const match of JSON.stringify([hops, deployments]).matchAll(/\{(A\d+)\}/g)) assert.ok(assumptionIds.has(match[1]), match[1]);
+  for (const match of JSON.stringify([architectureScenarios, deployments]).matchAll(/\{(A\d+)\}/g)) assert.ok(assumptionIds.has(match[1]), match[1]);
 });
 
 test('the shared diagram contains each flow and use-case hop and never claims a private model route', () => {
@@ -47,7 +48,7 @@ test('the shared diagram contains each flow and use-case hop and never claims a 
 
 test('the network map precedes the supporting review tabs and their downloads', () => {
   const html = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
-  assert.ok(html.indexOf('id="diagram"') < html.indexOf('role="tablist"'));
+  assert.ok(html.indexOf('id="diagram"') < html.indexOf('aria-label="Review notes"'));
   assert.doesNotMatch(html, /paths verified private|assume public/i);
   const panels = [...html.matchAll(/<section id="([^"]+)"[^>]+role="tabpanel" aria-labelledby="tab-\1" tabindex="0"( hidden)?>/g)];
   assert.deepEqual(panels.map(([, id]) => id), ['deployment','controls','ciso','use-cases','assumptions','champion']);
@@ -57,6 +58,29 @@ test('the network map precedes the supporting review tabs and their downloads', 
     assert.ok(html.includes(`id="tab-${id}" aria-controls="${id}" aria-selected="${active}"`));
   }
   for (const file of ['ASSUMPTIONS.md','SOURCES.md','TALK_TRACK.md']) assert.ok(html.includes(`href="./${file}" download`));
+});
+
+test('each architecture setup has a tab and a complete, distinct walkthrough on both layouts', () => {
+  const html = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
+  const setupTabs = [...html.matchAll(/data-setup="([^"]+)" aria-controls="setup-panel"/g)].map(match => match[1]);
+  assert.deepEqual(setupTabs, ['dedicated','outposts','mainframe']);
+  assert.deepEqual(setupTabs, Object.keys(architectureScenarios));
+  assert.ok(html.indexOf('id="setup-tabs"') < html.indexOf('id="diagram"'));
+  for (const [id, layout] of Object.entries(alternativeLayouts)) {
+    const { hops, steps } = architectureScenarios[id];
+    for (const diagram of [layout.desktop, layout.mobile]) {
+      assert.deepEqual(diagram.paths.map(([hop]) => hop), hops.map(hop => hop.id));
+      assert.ok(diagram.cards.every(([key]) => layout.nodes[key]));
+    }
+    for (const [, ids] of steps) {
+      assert.equal(ids.length, 1);
+      assert.ok(hops.some(hop => hop.id === ids[0]));
+    }
+  }
+  assert.match(architectureScenarios.outposts.hops[2].transport, /Outbound HTTPS.*no inbound/);
+  for (const id of ['04','05']) {
+    assert.match(architectureScenarios.mainframe.hops.find(hop => hop.id === id).transport, /Assumption to confirm with Cognition.*\{A16\}/);
+  }
 });
 
 test('the page has subpath-safe assets and a 1200×630 link preview', () => {

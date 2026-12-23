@@ -32,14 +32,22 @@
   <main id="main">
     <section class="hero shell" id="architecture" aria-labelledby="title">
       <h1 id="title">How Devin works inside a bank</h1>
-      <p class="lede">Follow a failing test from a Slack request to a GitLab merge request. See where Devin plans, where it runs the code, and how the bank reviews the fix.</p>
+      <p class="lede">Pick an architecture and follow one task. See where work runs, what crosses between systems, and where the bank reviews the result.</p>
+      <div id="setup-tabs" role="tablist" aria-label="Architecture setup">
+        <button type="button" role="tab" id="setup-dedicated" data-setup="dedicated" aria-controls="setup-panel" aria-selected="true">Customer Dedicated Deployment</button>
+        <button type="button" role="tab" id="setup-outposts" data-setup="outposts" aria-controls="setup-panel" aria-selected="false" tabindex="-1">Devin Outposts</button>
+        <button type="button" role="tab" id="setup-mainframe" data-setup="mainframe" aria-controls="setup-panel" aria-selected="false" tabindex="-1">AWS Transform for mainframe</button>
+      </div>
+      <div id="setup-panel" role="tabpanel" aria-labelledby="setup-dedicated" tabindex="0">
       <div class="map-panel">
         <div class="map-top"><h2>Follow one task</h2><div class="map-actions"><button id="prev" type="button" aria-label="Previous step">← Back</button><button id="map-play" class="primary" type="button">▶ Play</button><button id="map-next" type="button">Step →</button></div></div>
+        <p id="setup-intro" class="setup-intro"></p>
         <div id="flow-detail" class="flow-detail" aria-live="polite"></div>
         <div id="diagram"></div><div id="mobile-diagram"></div>
-        <p class="map-notes">Example: Customer Dedicated Deployment on AWS. Model providers shown are examples from Devin Enterprise, not destinations configured for this task.</p>
+        <p id="map-notes" class="map-notes"></p>
       </div>
-      <details class="ledger"><summary>Technical detail and sources for the map</summary><div id="map-references" class="answer evidence"></div><div id="ledger" class="table-scroll"></div><div id="not-shown"></div></details>
+      <details class="ledger" id="map-technical"><summary>Technical detail and sources for the map</summary><div id="map-references" class="answer evidence"></div><div id="ledger" class="table-scroll"></div><div id="not-shown"></div></details>
+      </div>
     </section>
     <section class="shell review" id="review" aria-labelledby="review-title">
       <h2 id="review-title">Review notes</h2>

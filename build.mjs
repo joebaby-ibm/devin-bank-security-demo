@@ -13,6 +13,6 @@ if (process.env.SITE_URL) {
 await mkdir('dist', { recursive: true });
 await Promise.all([
   writeFile('dist/index.html', html),
-  ...['style.css', 'app.js', 'content.js', 'SOURCES.md', 'ASSUMPTIONS.md', 'TALK_TRACK.md', 'favicon.svg', 'share-preview.png'].map(file => copyFile(file, `dist/${file}`)),
+  ...['style.css', 'app.js', 'content.js', 'architecture-maps.js', 'SOURCES.md', 'ASSUMPTIONS.md', 'TALK_TRACK.md', 'favicon.svg', 'share-preview.png'].map(file => copyFile(file, `dist/${file}`)),
 ]);
 console.log('Built dependency-free static site in dist/');

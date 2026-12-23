@@ -1,4 +1,5 @@
-import { assumptions, controls, customers, deployments, hops, notShown, questions, sources, steps, useCases } from './content.js';
+import { architectureScenarios, assumptions, controls, customers, deployments, hops, notShown, questions, sources, useCases } from './content.js';
+import { alternativeLayouts } from './architecture-maps.js';
 
 const $ = id => document.getElementById(id);
 const put = (id, html) => { $(id).innerHTML = html; };
@@ -22,17 +23,18 @@ const nodes = {
   cloud: ['Internal cloud API', 'Optional metadata'],
 };
 const providerNames = ['Anthropic, OpenAI, Google', 'and Cognition’s SWE-2'];
-const card = (key, x, y, w, h) => {
-  const [title, subtitle] = nodes[key];
+const card = (key, x, y, w, h, labels = nodes) => {
+  const [title, subtitle] = labels[key];
   return `<g class="node"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5"/><text class="node-title" x="${x+10}" y="${y+17}">${title}</text><text class="node-sub" x="${x+10}" y="${y+33}">${subtitle}</text></g>`;
 };
-const edge = (id, d, duplex = false, diagram = 'desktop') => {
-  const hop = hops.find(item => item.id === id);
+const edge = (id, d, duplex = false, diagram = 'desktop', routes = hops) => {
+  const hop = routes.find(item => item.id === id);
   return `<g class="edge ${hop.route}" data-hop="${id}"><title>${hop.from} ${duplex ? '↔' : '→'} ${hop.to}</title><path class="edge-wire" d="${d}" marker-end="url(#arrow-${diagram})" ${duplex ? `marker-start="url(#arrow-${diagram})"` : ''}/></g>`;
 };
 const mobileEdge = (id, d, duplex) => edge(id, d, duplex, 'mobile');
 const markers = diagram => ['','-active'].map(state => `<marker id="arrow-${diagram}${state}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="marker ${state ? 'selected' : ''}" d="M 1 1 L 9 5 L 1 9 z"/></marker>`).join('');
 const mapDescription = 'Slack sends a request to the Devin Bot, which starts a session. The Brain in Cognition’s Cloud sends instructions to the Devbox and prompts to model endpoints. In a Customer Dedicated Deployment, the Devbox can use PrivateLink to access configured bank systems. The Bot and the model endpoints are logical nodes.';
+function drawDedicated() {
 put('diagram', `<svg viewBox="0 0 1080 417" role="img" aria-labelledby="map-title map-desc">
   <title id="map-title">How a Devin task moves between systems</title>
   <desc id="map-desc">${mapDescription}</desc>
@@ -115,11 +117,27 @@ put('mobile-diagram', `<svg viewBox="0 0 340 769" role="img" aria-labelledby="mo
   <text class="node-sub" x="86" y="376">${providerNames[1]}</text>
 </svg>`);
 
+}
+
+function drawAlternative(id, scenario) {
+  const layout = alternativeLayouts[id];
+  for (const [diagram, container] of [['desktop','diagram'], ['mobile','mobile-diagram']]) {
+    const { box, zones, paths, cards, labels } = layout[diagram];
+    put(container, `<svg viewBox="${box}" role="img" aria-labelledby="${diagram}-title ${diagram}-desc">
+      <title id="${diagram}-title">${scenario.title}</title>
+      <desc id="${diagram}-desc">${scenario.description}</desc>
+      <defs>${markers(diagram)}</defs>
+      ${zones.map(([title,x,y,w,h]) => `<rect class="zone" x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/><text class="zone-title" x="${x+12}" y="${y+21}">${title}</text>`).join('')}
+      ${paths.map(([hop,d,duplex]) => edge(hop,d,duplex,diagram,scenario.hops)).join('')}
+      ${cards.map(([key,x,y,w]) => card(key,x,y,w,42,layout.nodes)).join('')}
+      ${labels.map(([label,x,y]) => `<text class="route-label" x="${x}" y="${y}">${label}</text>`).join('')}
+    </svg>`);
+  }
+}
+
 const hopTitle = hop => `${hop.id} · ${hop.label}`;
 const hopDetail = hop => `<details class="hop-detail"><summary>Technical detail</summary><dl><div><dt>Initiator</dt><dd>${annotate(hop.initiator)}</dd></div><div><dt>Transport</dt><dd>${annotate(hop.transport)}</dd></div><div><dt>Data flow</dt><dd>${annotate(hop.data)}</dd></div><div><dt>Auth</dt><dd>${annotate(hop.auth)}</dd></div><div><dt>Encryption</dt><dd>${annotate(hop.crypto)}</dd></div></dl><div class="evidence">${refs(hop.refs)} ${unknowns(hop.assumptions)}</div></details>`;
 const table = (headers, rows) => `<table><thead><tr>${headers.map(text => `<th scope="col">${text}</th>`).join('')}</tr></thead><tbody>${rows.map(row => `<tr><th scope="row">${row[0]}</th>${row.slice(1).map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-put('map-references', refs(['deployment','bots','enterprise','private','gitlab']));
-put('ledger', table(['Hop and endpoints','Initiator','Protocol / port / route','Data flow','Identity and encryption','Evidence'], hops.map(hop => [`${hopTitle(hop)}<br>${hop.from} / ${hop.to}`,annotate(hop.initiator), `${annotate(hop.transport)}<br><b>${tone[hop.route]}</b>`,annotate(hop.data),`${annotate(hop.auth)}<br>${annotate(hop.crypto)}`,refs(hop.refs)+unknowns(hop.assumptions)])));
 put('not-shown', `<h3>Not drawn on the map</h3><div class="table-scroll">${table(['Surface','What to verify'], notShown.map(([label,description,id,links]) => [label,`${description} ${unknowns([id])} <div class="evidence">${refs(links)}</div>`]))}</div>`);
 const deploymentRows = ['Execution and code','Inference','Connectivity'];
 put('deployments', `<table><thead><tr><th scope="col">Decision factor</th>${deployments.map(item => `<th scope="col"><small>${item.type}</small><strong>${item.title}</strong><span class="tag ${item.tone}">${item.outcome}</span></th>`).join('')}</tr></thead><tbody>${deploymentRows.map((label,index) => `<tr><th scope="row">${label}</th>${deployments.map(item => { const [description, status] = item.rows[index]; return `<td class="${status}">${annotate(description)}</td>`; }).join('')}</tr>`).join('')}</tbody><tfoot><tr><th scope="row">Sources</th>${deployments.map(item => `<td>${refs(item.refs)}</td>`).join('')}</tr></tfoot></table>`);
@@ -141,7 +159,34 @@ put('one-pager', `<p class="eyebrow">ARCHITECTURE REVIEW BOARD / DECISION BRIEF<
 let current = -1;
 let playing = null;
 let useIndex = 0;
+let activeSetup;
+let scenario;
+let steps;
 const mapPanel = document.querySelector('.map-panel');
+const setupTabs = [...$('setup-tabs').querySelectorAll('[role="tab"]')];
+function selectSetup(id) {
+  if (activeSetup === id) return;
+  activeSetup = id;
+  scenario = architectureScenarios[id];
+  steps = scenario.steps;
+  current = -1;
+  pause();
+  for (const tab of setupTabs) {
+    const selected = tab.dataset.setup === id;
+    tab.setAttribute('aria-selected', selected);
+    tab.tabIndex = selected ? 0 : -1;
+  }
+  $('setup-panel').setAttribute('aria-labelledby', `setup-${id}`);
+  $('setup-intro').textContent = scenario.intro;
+  $('map-notes').textContent = scenario.note;
+  $('map-technical').open = false;
+  $('not-shown').hidden = id !== 'dedicated';
+  put('map-references', refs(scenario.refs));
+  put('ledger', table(['Hop and endpoints','Initiator','Protocol / port / route','Data flow','Identity and encryption','Evidence'], scenario.hops.map(hop => [`${hopTitle(hop)}<br>${hop.from} / ${hop.to}`,annotate(hop.initiator), `${annotate(hop.transport)}<br><b>${tone[hop.route]}</b>`,annotate(hop.data),`${annotate(hop.auth)}<br>${annotate(hop.crypto)}`,refs(hop.refs)+unknowns(hop.assumptions)])));
+  if (id === 'dedicated') drawDedicated();
+  else drawAlternative(id, scenario);
+  syncStep();
+}
 const drawRoute = ids => {
   document.querySelectorAll('[data-hop]').forEach(group => {
     const active = ids.includes(group.dataset.hop);
@@ -162,7 +207,7 @@ function syncStep() {
     return;
   }
   const [title, ids, description] = steps[current];
-  const hop = hops.find(item => item.id === ids[0]);
+  const hop = scenario.hops.find(item => item.id === ids[0]);
   put('flow-detail', `<div><h3><span>${current+1} / ${steps.length}</span> ${title}</h3><p>${description}</p></div>${hopDetail(hop)}`);
   drawRoute(ids);
 }
@@ -206,6 +251,7 @@ function showUse() {
   put('use-detail', `<div><p class="eyebrow">PILOT SCOPE</p><h3>${item.name}</h3><p>${item.scope}</p><div class="evidence">${refs(item.refs)}</div><a class="button primary" href="#architecture">View highlighted routes on the map&nbsp;↑</a></div><div><h4>Systems & private endpoints</h4><ul>${resources}</ul><p>Bot intake, Brain/session and model paths are still unverified. ${unknowns(['A1','A2','A3','A4'])}</p><h4>Data moved</h4><p>${item.moves}</p><h4>Human review / CI gate</h4><p>${item.gate}</p></div>`);
 }
 function showPilotOnMap() {
+  selectSetup('dedicated');
   pause();
   current = -1;
   syncStep();
@@ -223,7 +269,7 @@ $('use-detail').addEventListener('click', event => {
   if (!event.target.closest('a[href="#architecture"]')) return;
   showPilotOnMap();
 });
-const tabs = [...document.querySelectorAll('[role="tab"]')];
+const tabs = [...document.querySelectorAll('#review [role="tab"]')];
 function selectTab(tab) {
   for (const candidate of tabs) {
     const selected = candidate === tab;
@@ -232,25 +278,29 @@ function selectTab(tab) {
     $(candidate.getAttribute('aria-controls')).hidden = !selected;
   }
 }
-for (const [index, tab] of tabs.entries()) {
-  tab.addEventListener('click', () => selectTab(tab));
+function bindTabs(group, select) {
+for (const [index, tab] of group.entries()) {
+  tab.addEventListener('click', () => select(tab));
   tab.addEventListener('keydown', event => {
     const target = {
-      ArrowLeft: (index - 1 + tabs.length) % tabs.length,
-      ArrowRight: (index + 1) % tabs.length,
+      ArrowLeft: (index - 1 + group.length) % group.length,
+      ArrowRight: (index + 1) % group.length,
       Home: 0,
-      End: tabs.length - 1,
+      End: group.length - 1,
     }[event.key];
     if (target === undefined) return;
     event.preventDefault();
-    selectTab(tabs[target]);
-    tabs[target].focus();
+    select(group[target]);
+    group[target].focus();
   });
 }
+}
+bindTabs(tabs, selectTab);
+bindTabs(setupTabs, tab => selectSetup(tab.dataset.setup));
 function revealReviewTarget() {
   const id = window.location.hash.slice(1);
   const target = $(id);
-  const panel = target?.closest('[role="tabpanel"]');
+  const panel = target?.closest('#review [role="tabpanel"]');
   if (!panel) return;
   selectTab($(panel.getAttribute('aria-labelledby')));
   if (target.classList.contains('assumption')) {
@@ -265,5 +315,5 @@ document.addEventListener('click', event => {
 });
 revealReviewTarget();
 $('print').addEventListener('click', () => window.print());
-syncStep();
+selectSetup('dedicated');
 showUse();

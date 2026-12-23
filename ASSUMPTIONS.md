@@ -19,5 +19,6 @@ This is a decision register, not a statement of supported configurations. The de
 | A13 | Tenant recovery targets (RTO/RPO), backup coverage and private, in-region failover. | Agreed targets and a failover drill with endpoint and region evidence. |
 | A14 | Indirect prompt-injection coverage for repo files, tool results and connectors. | Synthetic tests and independently enforced egress controls. |
 | A15 | Ability to stop an already-running session and neutralize active access. | Timed test of bank-side network cutoff, credential revocation and stopping a running synthetic session. |
+| A16 | Assumption to confirm with Cognition: bank-managed import of approved AWS Transform artifacts from Amazon S3 into GitLab Self-Managed, followed by Devin in the bank’s Customer Dedicated Deployment. This is not the documented partner-agent connector. | Verify the artifact subset and review gate, GitLab identity, routing, and data handling. Separately confirm the bank’s repository and deployment compatibility if using the partner-agent connector. |
 
 Source context: [claim register](SOURCES.md).

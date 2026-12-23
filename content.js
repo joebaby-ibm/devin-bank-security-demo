@@ -3,6 +3,10 @@ export const sources = {
   deployment: ['Enterprise Deployment', docs + '/enterprise/deployment/overview'],
   private: ['Dedicated Deployment Private Networking', docs + '/enterprise/deployment/dedicated_saas_private_networking'],
   outposts: ['Devin Outposts', docs + '/cloud/outposts/overview'],
+  awsMainframe: ['AWS Transform mainframe workflow', 'https://docs.aws.amazon.com/transform/latest/userguide/transform-app-mainframe-workflow.html'],
+  awsMainframeFeatures: ['AWS Transform mainframe capabilities', 'https://docs.aws.amazon.com/transform/latest/userguide/transform-app-mainframe.html'],
+  awsDevin: ['AWS and Cognition: Reimagine with AWS Transform and Devin', 'https://aws.amazon.com/blogs/migration-and-modernization/reimagine-mainframe-workloads-with-a-highly-automated-workflow-using-aws-transform-and-devin/'],
+  transformConnector: ['Devin for AWS Transform', docs + '/integrations/aws-transform'],
   connect: ['Devin Connect', docs + '/enterprise/deployment/devin-connect'],
   bots: ['Devin Bots', docs + '/work-with-devin/bots'],
   access: ['Bot Access and Security', docs + '/work-with-devin/bots/access-and-security'],
@@ -59,6 +63,7 @@ export const assumptions = [
   ['A13', 'Tenant-specific RTO/RPO and private, in-region failover', 'Obtain recovery targets and a failover exercise showing no public path.', ['exhibit']],
   ['A14', 'Indirect prompt injection through repo files, tools or connectors', 'Verify coverage, least privilege, outbound denial and incident handling using inert synthetic fixtures.', ['guardrails','profiles']],
   ['A15', 'Immediate shutdown of a running session and its access', 'Test the bank’s live-session stop procedure; profile edits or credential revocation alone are not proven to stop a running session.', ['profiles','access']],
+  ['A16', 'Bank-managed AWS Transform output handoff to GitLab and Devin', 'Assumption to confirm with Cognition: validate the bank’s reviewed import of selected Amazon S3 artifacts into GitLab Self-Managed, the Devin repository identity, networking and data handling. The published forward-engineering example does not establish this exact topology. If using the separate partner-agent connector, confirm GitLab Self-Managed and chosen deployment compatibility for this bank.', ['awsMainframe','awsDevin','transformConnector','gitlab']],
 ];
 
 export const hops = [
@@ -94,6 +99,122 @@ export const steps = [
   ['Open a merge request', ['05'], 'The Devbox pushes a branch and Devin opens a GitLab merge request with the proposed fix.'],
   ['Let the bank decide what merges', ['09'], 'In this example, the bank’s CI reruns the test and a human reviewer decides whether to merge.'],
 ];
+
+const scenarioHop = (id, from, to, label, route, { initiator, transport, data, auth, crypto, refs, assumptions = [] }) =>
+  ({id, from, to, label, route, initiator, transport, data, auth, crypto, refs, assumptions});
+
+const outpostsHops = [
+  ...hops.slice(0,2),
+  scenarioHop('03', 'Outposts worker', 'Devin Cloud', 'Claim a queued session', 'unknown', {
+    initiator:'The Outposts worker starts the outbound connection and watches the queue.',
+    transport:'Outbound HTTPS to Devin Cloud; no inbound ports, public IPs, or VPN required. Exact destinations and tenant routing: {A8}',
+    data:'The worker claims a session and executes tool calls locally. Planning and inference remain in Devin’s cloud; confirm which results and context are returned.',
+    auth:'A shared worker uses an outpost token. Use a shared outpost that the Bot can access.',
+    crypto:'HTTPS is documented; tenant TLS termination: {A8}',
+    refs:['outposts','connections'], assumptions:['A8'],
+  }),
+  hops[3],
+  scenarioHop('05', 'Outposts worker', 'GitLab Self-Managed', 'Bank repository access', 'bank', {
+    initiator:'Repository operations run on the customer-operated worker.',
+    transport:'The bank configures worker-to-GitLab connectivity; actual route and listener: {A5}',
+    data:'Sandbox source and branch changes. Devin supports GitLab merge requests.',
+    auth:'The bank defines the worker and repository permissions; effective identity: {A5}',
+    crypto:'Bank-managed TLS termination: {A5}',
+    refs:['outposts','gitlab','mr'], assumptions:['A5','A8'],
+  }),
+  scenarioHop('06', 'Outposts worker', 'Artifact repository', 'Approved dependencies', 'bank', {
+    initiator:'Example: the worker’s build tool requests packages.',
+    transport:'Example bank-managed mirror; actual route and ports: {A5}',
+    data:'Pinned dependencies used by the test.',
+    auth:'Mirror credentials and scope: {A5}', crypto:'Bank-managed TLS termination: {A5}',
+    refs:['outposts'], assumptions:['A5'],
+  }),
+  hops[8],
+];
+
+const transformHops = [
+  scenarioHop('01', 'Mainframe source', 'Amazon S3 inputs', 'Stage the source files', 'bank', {
+    initiator:'The team prepares source files in Amazon S3 before starting the job.',
+    transport:'AWS documents the S3 input location; the bank chooses how files are exported and uploaded.',
+    data:'COBOL programs, JCL, and copybooks used in the example.',
+    auth:'The bank authorizes whoever uploads the files.', crypto:'Confirm bank staging and bucket settings.',
+    refs:['awsMainframe'],
+  }),
+  scenarioHop('02', 'Amazon S3 inputs', 'AWS Transform', 'Assess and Reimagine', 'logical', {
+    initiator:'AWS Transform reads the job input using its mainframe reimagine connector.',
+    transport:'AWS documents an S3 bucket and an Amazon Neptune cluster for the reimagine connector. The diagram omits the supporting Neptune resources.',
+    data:'Assess inventories assets and dependencies. Reimagine extracts business logic and generates requirements for selected business functions.',
+    auth:'Configure the AWS connector and its IAM roles per the AWS user guide.',
+    crypto:'Confirm the job and connector configuration for the bank.',
+    refs:['awsMainframe','awsMainframeFeatures'],
+  }),
+  scenarioHop('03', 'AWS Transform', 'Amazon S3 outputs', 'Save modernization artifacts', 'logical', {
+    initiator:'AWS Transform writes job output to Amazon S3.',
+    transport:'S3 input and output locations are bank-configured; AWS Transform is shown separately as an AWS service.',
+    data:'Business logic and requirements traceable to source support forward engineering. AWS also documents decomposition and code refactoring as modernization capabilities; they are not shown as automatic outputs of this job.',
+    auth:'AWS Transform uses the configured connector.', crypto:'Confirm encryption settings for the output location.',
+    refs:['awsMainframe','awsMainframeFeatures','awsDevin'],
+  }),
+  scenarioHop('04', 'Amazon S3 outputs', 'GitLab Self-Managed', 'Reviewed GitLab handoff', 'bank', {
+    initiator:'Example bank workflow: an engineer reviews and imports selected artifacts into GitLab.',
+    transport:'Assumption to confirm with Cognition: the bank’s S3-to-GitLab handoff, transport and automation are not established by the vendor walkthrough. {A16}',
+    data:'Approved requirements and supporting artifacts for one business function.',
+    auth:'Bank-configured S3 and GitLab permissions: {A16}', crypto:'Import path and data handling: {A16}',
+    refs:['awsMainframe','awsDevin','gitlab'], assumptions:['A16'],
+  }),
+  scenarioHop('05', 'Devbox', 'GitLab Self-Managed', 'Forward engineer from approved requirements', 'bank', {
+    initiator:'Devin works in the connected repository. The bank chooses how to start and scope the session.',
+    transport:'Assumption to confirm with Cognition: the illustrated GitLab Self-Managed and Customer Dedicated Deployment setup for this workflow. PrivateLink is documented separately for configured services. {A16}',
+    data:'Approved requirements, application code, tests and a proposed merge request.',
+    auth:'Effective repository identity and permissions: {A5}', crypto:'Tenant configuration and routes: {A16}',
+    refs:['awsDevin','gitlab','mr','deployment','private'], assumptions:['A5','A16'],
+  }),
+  {...hops[8], id:'06', refs:['awsDevin','sdlc']},
+];
+
+export const architectureScenarios = {
+  dedicated: {
+    title:'Customer Dedicated Deployment', hops, steps,
+    intro:'Follow a failing test from Slack to a GitLab merge request in a Customer Dedicated Deployment.',
+    description:'Slack reaches the Devin Bot. The Brain in Cognition’s Cloud plans the work, and the Devbox in the dedicated tenant can reach configured bank systems through AWS PrivateLink.',
+    note:'Example: Customer Dedicated Deployment on AWS. Model providers shown are examples from Devin Enterprise, not destinations configured for this task.',
+    refs:['deployment','bots','enterprise','private','gitlab'],
+  },
+  outposts: {
+    title:'Devin Outposts', hops:outpostsHops,
+    intro:'Follow a failing test with a bank-operated worker. Devin still plans in the cloud, but the worker runs commands, edits files, and accesses repositories on bank infrastructure.',
+    description:'A Bot starts a session on an accessible outpost. The worker opens an outbound connection to Devin Cloud and claims the queued session. The worker accesses bank GitLab and artifacts; planning and inference stay in Devin’s cloud.',
+    note:'Outposts is an execution option, not a separate deployment model. It’s off by default on Dedicated tenants. The bank operates and isolates the workers and enforces their network policy.',
+    refs:['outposts','connections','deployment','enterprise','profiles'],
+    steps:[
+      steps[0],
+      ['Queue a session on a shared outpost', ['02'], 'The Bot can start the child session on a shared outpost it can access. The session waits in that outpost’s queue.'],
+      ['Let the worker claim the session', ['03'], 'The bank’s worker connects outbound to Devin Cloud, watches its queue and claims the session. The Brain still plans the work.'],
+      ['Pull the test code', ['05'], 'The worker reads the sandbox repository using the bank’s GitLab access. Repository operations run on the worker.'],
+      ['Fetch approved packages', ['06'], 'The worker can use the bank’s artifact repository to retrieve the packages the test needs. This mirror is part of the example bank setup.'],
+      steps[5],
+      ['Run the tests on the worker', ['03'], 'The worker runs commands and edits the fixture on bank infrastructure. Devin’s cloud continues to plan the next steps.'],
+      ['Open a merge request', ['05'], 'Devin proposes the test fix in GitLab. The repository operations run on the customer-managed worker.'],
+      steps[8],
+    ],
+  },
+  mainframe: {
+    title:'AWS Transform for mainframe', hops:transformHops,
+    intro:'Follow one COBOL business function from mainframe discovery to a reviewed GitLab merge request.',
+    description:'A bank stages COBOL and JCL in Amazon S3. AWS Transform assesses and reimagines the application and writes requirements to S3. In this example, the bank reviews and imports the requirements into GitLab. Devin builds and tests a change, and the bank reviews it.',
+    note:'The reviewed GitLab handoff is a bank design, not the native connector. Devin for AWS Transform also documents a separate partner-agent path using Amazon Bedrock AgentCore Runtime in the customer account.',
+    refs:['awsMainframe','awsMainframeFeatures','awsDevin','transformConnector','gitlab','deployment'],
+    steps:[
+      ['Stage COBOL and JCL in Amazon S3', ['01'], 'The bank exports the mainframe source files for the example and stages the COBOL, JCL and copybooks in Amazon S3.'],
+      ['Assess and Reimagine', ['02'], 'AWS Transform inventories the code and dependencies, then extracts business logic and generates requirements for a selected business function.'],
+      ['Review the AWS Transform output', ['03'], 'AWS Transform writes artifacts to Amazon S3. The team reviews the requirements and their traceability to the original source.'],
+      ['Import approved artifacts to GitLab', ['04'], 'In this example, a bank engineer commits approved requirements into GitLab Self-Managed. Assumption to confirm with Cognition: this bank-specific handoff is not a documented connector flow.'],
+      ['Build and test from the approved requirements', ['05'], 'Devin uses the reviewed requirements to implement or update one service, write tests and fix build failures. Assumption to confirm with Cognition: the selected GitLab and Dedicated setup.'],
+      ['Propose a change in GitLab', ['05'], 'Devin opens a merge request with code and tests for bank review. This example uses an existing GitLab connection, not an automatic AWS Transform export to GitLab.'],
+      ['Run bank CI and review', ['06'], 'The bank’s CI runs regression checks and a human reviews the change against the approved requirements before deciding whether to merge.'],
+    ],
+  },
+};
 
 export const deployments = [
   {title:'Enterprise Cloud', type:'SAAS MODEL', outcome:'Shared cloud', tone:'negative', rows:[['Cognition’s multi-tenant cloud; isolated Devbox per session.','warning'],['Brain is in Cognition’s Cloud; tenant inference location and private route: {A4}.','warning'],['Public / IP allowlist for connected resources.','negative']], refs:['deployment','enterprise']},
