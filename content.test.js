@@ -46,18 +46,27 @@ test('the shared diagram contains each flow and use-case hop and never claims a 
   assert.doesNotMatch(JSON.stringify(hops), /443\?|TCP 443 proposed|port TBD/);
 });
 
-test('the network map precedes the supporting review tabs and their downloads', () => {
+test('the network map precedes eight scrolling sections with matching nav links and downloads', () => {
   const html = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
-  assert.ok(html.indexOf('id="diagram"') < html.indexOf('aria-label="Review notes"'));
+  assert.ok(html.indexOf('id="diagram"') < html.indexOf('id="story-menu"'));
   assert.doesNotMatch(html, /paths verified private|assume public/i);
-  const panels = [...html.matchAll(/<section id="([^"]+)"[^>]+role="tabpanel" aria-labelledby="tab-\1" tabindex="0"( hidden)?>/g)];
-  assert.deepEqual(panels.map(([, id]) => id), ['deployment','controls','ciso','use-cases','assumptions','champion']);
-  for (const [, id, hidden] of panels) {
-    const active = id === 'deployment';
-    assert.equal(!hidden, active);
-    assert.ok(html.includes(`id="tab-${id}" aria-controls="${id}" aria-selected="${active}"`));
+  const sections = [...html.matchAll(/<section id="([^"]+)" class="story-section[^"]*" aria-labelledby="([^"]+)">/g)];
+  assert.deepEqual(sections.map(([, id]) => id), ['deployment','controls','ciso','use-cases','customer-examples','first-30-days','champion','assumptions']);
+  for (const [, id, heading] of sections) {
+    assert.ok(html.includes(`href="#${id}"`));
+    assert.ok(html.includes(`<h2 id="${heading}">`));
   }
   for (const file of ['ASSUMPTIONS.md','SOURCES.md','TALK_TRACK.md']) assert.ok(html.includes(`href="./${file}" download`));
+  assert.match(html, /id="kit-download"[^>]+download="DEVIN-PILOT-BRIEF.txt"/);
+});
+
+test('comparison, control register, and CISO answers are compact and complete', () => {
+  assert.deepEqual(deployments.map(({title}) => title), ['Enterprise Cloud','Customer Dedicated Deployment','Devin Outposts']);
+  assert.ok(deployments.every(({rows}) => rows.length === 4 && rows.every(Boolean)));
+  assert.equal(controls.length, 9);
+  assert.equal(questions.length, 10);
+  const sentences = new Intl.Segmenter('en', {granularity:'sentence'});
+  assert.ok(questions.every(([, answer, refs]) => [...sentences.segment(answer)].length <= 2 && refs.length > 0));
 });
 
 test('each architecture setup has a tab and a complete, distinct walkthrough on both layouts', () => {
