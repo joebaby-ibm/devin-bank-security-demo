@@ -1,0 +1,17 @@
+# Assumptions to confirm with Cognition
+
+This is a decision register, not a statement of supported configurations. The demo is synthetic-only; real bank data and source code stay out until every applicable item is closed in writing and the paths are tested. Proposed routes, TCP/443 labels, service identities and bank CI controls are illustrative, not vendor commitments.
+
+| ID | Ask Cognition to confirm | Evidence to close |
+| --- | --- | --- |
+| A1 | Private path, ports, authentication and TLS termination for Slack or an alternative trigger, identity/SSO, UI/API, status replies, callbacks, and `*.devinapps.com` for interactive use. Verify Bot support before substituting Teams for Slack. | Ingress/egress and DNS matrix, private endpoint IDs, identity design, and no-public-fallback test; disable any unapproved entry point. |
+| A2 | Bot tenancy/placement, authentication, and private transport for Bot → Brain/session handoff; handling of instructions, conversation history, memory and attachments. | Tenant-level data flow, access matrix, and lifecycle controls for Bot objects. |
+| A3 | Brain ↔ Devbox control and return paths for the AWS dedicated topology, including transport, ports, authentication, TLS termination, tool results, source excerpts, screenshots, logs and telemetry. Do not generalize the Azure example. | Vendor-approved network/data-flow diagram and packet/destination evidence for synthetic runs. |
+| A4 | Actual model providers, inference locations/regions, route, private endpoint and DNS identifiers, protocol/ports, workload authentication, encryption, payload classifications, subprocessors, failover and retention. | Provider-specific route evidence, data-processing terms and explicit proof that failover cannot fall back to public routes. |
+| A5 | Exact private endpoints for GitLab, mirror and optional ticketing/cloud API; bank-owned routing, allowed principals, DNS, listeners, certificate termination, credential scopes, Git write/MR permissions and any inbound webhooks/callbacks. | Service-level config and endpoint acceptance; positive and negative tests for auth, scope, DNS and egress. Azure Private Link, VPC peering and generic private connectors are not asserted. |
+| A6 | Contract retention/deletion by data class and store (including backup, snapshots, Bot state, logs and provider copies), key coverage/rotation, support access and incident terms. | Signed schedules, key matrix, purge evidence and in-scope assurance documents; use `Enterprise Assured` only if required and approved. |
+| A7 | Termination/deprovisioning timings for users/Bots/sessions/credentials; audit coverage, actor correlation, retention and private SIEM export or API access. | Offboarding exercise and sample audit events linked to Bot, requester, GitLab author, CI and reviewer. |
+| A8 | Devin Outposts eligibility and Bot feature parity on customer-managed workers; outbound private routing to Devin’s cloud, updates, export and payload movement. | Supported configuration and packet/DNS evidence; do not infer local inference from local execution. |
+| A9 | Mandatory Security Profiles on Bot-started sessions and reachability/enforcement for DNS, packages, updates and telemetry. Separately, the bank must prove protected branches, independent runner tests, no production credentials, and emergency revocation. | Bank-approved deny and non-bypass tests, monitoring/log evidence, rollback and human sign-off. |
+
+Source context: [claim register](SOURCES.md).
