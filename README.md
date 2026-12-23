@@ -1,4 +1,4 @@
-# Devin for banks: Private paths first
+# How Devin works inside a bank
 
 Interactive, source-backed network walkthrough for bank engineering and security teams. It simulates a failing-test task from Slack to a GitLab merge request and does not contact Devin, Slack, GitLab, or any bank resource. External links are user-initiated references.
 

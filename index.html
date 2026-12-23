@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="An interactive, source-backed security architecture walkthrough for regulated engineering teams.">
-  <title>Devin for Banks — Private paths first</title>
+  <title>How Devin works inside a bank</title>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.js"></script>
 </head>
@@ -18,19 +18,15 @@
   </header>
   <main id="main">
     <section class="hero shell" id="architecture" aria-labelledby="title">
-      <h1 id="title">Where does the code go?</h1>
-      <p class="lede"><strong>Start with fake data, not bank code.</strong> This walkthrough follows one failing test from Slack to a GitLab merge request and shows which connections still need proof.</p>
+      <h1 id="title">How Devin works inside a bank</h1>
+      <p class="lede">Follow a failing test from a Slack request to a GitLab merge request. See where Devin plans, where it runs the code, and how the bank reviews the fix.</p>
       <div class="map-panel">
         <div class="map-top"><h2>Follow one task</h2><div class="map-actions"><button id="prev" type="button" aria-label="Previous step">← Back</button><button id="map-play" class="primary" type="button">▶ Play</button><button id="map-next" type="button">Step →</button></div></div>
         <div id="flow-detail" class="flow-detail" aria-live="polite"></div>
         <div id="diagram"></div><div id="mobile-diagram"></div>
-        <div class="map-notes">
-          <p><strong>0 of 9 paths verified private for this bank.</strong> Cognition documents PrivateLink patterns for GitLab and artifacts. <a href="https://docs.devin.ai/enterprise/deployment/dedicated_saas_private_networking">Private networking&nbsp;↗</a></p>
-          <p class="inference-note"><strong>Inference can carry code.</strong> The Brain asks an AI model what to try next; prompts can contain code snippets, test output, or logs. <a href="#A4">Assume public until the private route is confirmed (A4).</a></p>
-          <p class="map-sources">Illustrative Customer Dedicated Deployment on AWS. <a href="https://docs.devin.ai/enterprise/deployment/overview">Deployment&nbsp;↗</a> <a href="https://docs.devin.ai/work-with-devin/bots">Bots&nbsp;↗</a> <a href="https://devin.ai/enterprise">Model providers&nbsp;↗</a></p>
-        </div>
+        <p class="map-notes">Example: Customer Dedicated Deployment on AWS. Model providers shown are examples from Devin Enterprise, not destinations configured for this task.</p>
       </div>
-      <details class="ledger"><summary>Inspect connections, open questions, and paths not shown</summary><div id="ledger" class="table-scroll"></div><div id="not-shown"></div></details>
+      <details class="ledger"><summary>Technical detail and sources for the map</summary><div id="map-references" class="answer evidence"></div><div id="ledger" class="table-scroll"></div><div id="not-shown"></div></details>
     </section>
     <section class="shell review" id="review" aria-labelledby="review-title">
       <h2 id="review-title">Review notes</h2>
@@ -43,12 +39,12 @@
         <button type="button" role="tab" id="tab-champion" aria-controls="champion" aria-selected="false" tabindex="-1">Champion Kit</button>
       </div>
       <section id="deployment" class="review-panel" role="tabpanel" aria-labelledby="tab-deployment" tabindex="0">
-        <div class="section-head"><h2>Which setup is a candidate?</h2><p>Compare what runs where and what can use a private connection.</p></div>
+        <div class="section-head"><h2>Where can Devin run?</h2><p>Compare where Devin plans and executes the work, and how it connects to your systems.</p></div>
         <div id="deployments" class="deploy-grid"></div>
         <div id="deployments-mobile" class="questions deploy-mobile"></div>
       </section>
       <section id="controls" class="review-panel" role="tabpanel" aria-labelledby="tab-controls" tabindex="0" hidden>
-        <div class="section-head"><h2>What should the bank test?</h2><p>Open a control to see what it covers and what evidence to collect.</p></div>
+        <div class="section-head"><h2>How does the bank stay in control?</h2><p>See what each control covers and how to check it during a pilot.</p></div>
         <div id="control-table" class="questions"></div>
       </section>
       <section id="ciso" class="review-panel" role="tabpanel" aria-labelledby="tab-ciso" tabindex="0" hidden>
@@ -56,15 +52,21 @@
         <div id="questions" class="questions"></div>
       </section>
       <section id="use-cases" class="review-panel" role="tabpanel" aria-labelledby="tab-use-cases" tabindex="0" hidden>
-        <div class="section-head"><h2>What can we try safely?</h2><p>Compare five pilot tasks. Scores are illustrative bank judgments, not Cognition benchmarks.</p></div>
+        <div class="section-head"><h2>What should we try first?</h2><p>Compare five pilot tasks. Scores are illustrative bank judgments, not Cognition benchmarks.</p></div>
         <div id="use-list" class="use-list"></div>
         <div id="use-detail" class="use-detail" aria-live="polite"></div>
         <div class="subsection"><h3>What financial-services teams have done</h3><p>These examples show adoption and reported outcomes, not evidence of this demo’s routing or expected pilot results.</p><div id="customers" class="two"></div><details class="ledger"><summary>More financial-services examples</summary><div id="more-customers" class="two"></div></details></div>
-        <div class="subsection"><h3>The first 30 days</h3><p>Once the bank approves a lab with fake data, try one task at a time. No auto-merge, production access, or scope expansion without sign-off.</p><div id="roadmap" class="roadmap"></div></div>
+        <div class="subsection"><h3>The first 30 days</h3><p>Start in an approved sandbox, try one task at a time, and review each change before expanding the pilot.</p><div id="roadmap" class="roadmap"></div></div>
       </section>
       <section id="assumptions" class="review-panel" role="tabpanel" aria-labelledby="tab-assumptions" tabindex="0" hidden>
-        <div class="section-head"><h2>Assumptions to confirm with Cognition</h2><p><a href="./ASSUMPTIONS.md" download>Download the register&nbsp;↓</a></p></div>
-        <div id="assumption-list"></div>
+        <div class="section-head"><h2>To confirm with Cognition</h2><p><a href="./ASSUMPTIONS.md" download>Download the register&nbsp;↓</a></p></div>
+        <ul class="confirmation-list">
+          <li><strong>Connections:</strong> tenant routes and identities for Slack, the Bot handoff, Brain–Devbox, and bank endpoints.</li>
+          <li><strong>Model inference:</strong> model selection, regions, prompt contents, retention, and failover.</li>
+          <li><strong>Operational controls:</strong> access revocation, audit coverage, support access, incident notice, and recovery.</li>
+          <li><strong>Deployment scope:</strong> policy coverage, Outposts availability, and eligibility for the federal air-gapped beta.</li>
+        </ul>
+        <details id="confirmation-register"><summary>Detailed confirmation register</summary><div id="assumption-list"></div></details>
       </section>
       <section id="champion" class="review-panel kit-wrap" role="tabpanel" aria-labelledby="tab-champion" tabindex="0" hidden>
         <div class="section-head"><h2>Take the decision to your review board</h2><p><a href="./TALK_TRACK.md" download>Download the talk track&nbsp;↓</a> · <a href="./SOURCES.md" download>Download the source register&nbsp;↓</a></p></div>

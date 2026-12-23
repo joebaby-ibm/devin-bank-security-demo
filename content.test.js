@@ -28,7 +28,10 @@ test('all vendor references and approval blockers resolve in the app and downloa
 test('the shared diagram contains each flow and use-case hop and never claims a private model route', () => {
   const app = readFileSync(new URL('./app.js', import.meta.url), 'utf8');
   const drawnIds = [...app.matchAll(/edge\('(\d\d)'/g)].map(match => match[1]);
+  const mobileIds = [...app.matchAll(/mobileEdge\('(\d\d)'/g)].map(match => match[1]);
   assert.deepEqual(drawnIds, hops.map(hop => hop.id));
+  assert.deepEqual(mobileIds, drawnIds);
+  assert.match(app, /put\('mobile-diagram', `<svg/);
   for (const route of [...steps.map(([, ids]) => ids), ...useCases.map(item => item.hops)]) {
     for (const id of route) assert.ok(drawnIds.includes(id), id);
   }
@@ -37,15 +40,15 @@ test('the shared diagram contains each flow and use-case hop and never claims a 
   assert.deepEqual(hops.filter(hop => hop.route === 'private').map(hop => hop.to), ['GitLab Self-Managed', 'Artifact repository']);
   assert.equal(useCases.length, 5);
   assert.equal(useCases[0].tag, 'THIS DEMO’S PICK');
-  assert.equal(hops.find(hop => hop.id === '04').route, 'stop');
-  assert.match(hops.find(hop => hop.id === '04').transport, /Assume public until proven private/);
+  assert.equal(hops.find(hop => hop.id === '04').route, 'unknown');
+  assert.match(hops.find(hop => hop.id === '04').transport, /routing.*\{A4\}/);
   assert.doesNotMatch(JSON.stringify(hops), /443\?|TCP 443 proposed|port TBD/);
 });
 
 test('the network map precedes the supporting review tabs and their downloads', () => {
   const html = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
   assert.ok(html.indexOf('id="diagram"') < html.indexOf('role="tablist"'));
-  assert.ok(html.includes(`0 of ${hops.length} paths verified private for this bank`));
+  assert.doesNotMatch(html, /paths verified private|assume public/i);
   const panels = [...html.matchAll(/<section id="([^"]+)"[^>]+role="tabpanel" aria-labelledby="tab-\1" tabindex="0"( hidden)?>/g)];
   assert.deepEqual(panels.map(([, id]) => id), ['deployment','controls','ciso','use-cases','assumptions','champion']);
   for (const [, id, hidden] of panels) {
