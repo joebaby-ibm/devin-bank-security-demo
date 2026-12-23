@@ -28,7 +28,7 @@ put('diagram', `<svg viewBox="0 0 1060 505" role="group" aria-labelledby="map-ti
   <text class="zone-title" x="342" y="185">COGNITION’S CLOUD</text>
   <text class="zone-title" x="594" y="215">DEDICATED TENANT VPC</text>
   ${edge('01','M 249 77 H 399',324,77,'Unknown · A1',true)}
-  ${edge('02','M 438 104 V 211',437,137,'Logical · A2')}
+  ${edge('02','M 438 104 V 151 H 492 V 201 H 438 V 211',437,137,'Logical · A2')}
   ${edge('03','M 472 238 H 595',533,238,'Unknown · A3',true)}
   ${edge('04','M 472 219 H 518 V 126 H 933 V 104',713,126,'Assume public · A4',true)}
   ${edge('05','M 595 272 H 284 V 250 H 249',414,272,'PrivateLink · A5')}
