@@ -25,7 +25,7 @@ const nodes = {
 const providerNames = ['Anthropic, OpenAI, Google', 'and Cognition’s SWE-2'];
 const card = (key, x, y, w, h, labels = nodes) => {
   const [title, subtitle] = labels[key];
-  return `<g class="node"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5"/><text class="node-title" x="${x+10}" y="${y+17}">${title}</text><text class="node-sub" x="${x+10}" y="${y+33}">${subtitle}</text></g>`;
+  return `<g class="node" data-system="${key}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5"/><text class="node-title" x="${x+10}" y="${y+17}">${title}</text><text class="node-sub" x="${x+10}" y="${y+33}">${subtitle}</text></g>`;
 };
 const edge = (id, d, duplex = false, diagram = 'desktop', routes = hops) => {
   const hop = routes.find(item => item.id === id);
@@ -139,22 +139,26 @@ const hopTitle = hop => `${hop.id} · ${hop.label}`;
 const hopDetail = hop => `<details class="hop-detail"><summary>Technical detail</summary><dl><div><dt>Initiator</dt><dd>${annotate(hop.initiator)}</dd></div><div><dt>Transport</dt><dd>${annotate(hop.transport)}</dd></div><div><dt>Data flow</dt><dd>${annotate(hop.data)}</dd></div><div><dt>Auth</dt><dd>${annotate(hop.auth)}</dd></div><div><dt>Encryption</dt><dd>${annotate(hop.crypto)}</dd></div></dl><div class="evidence">${refs(hop.refs)} ${unknowns(hop.assumptions)}</div></details>`;
 const table = (headers, rows) => `<table><thead><tr>${headers.map(text => `<th scope="col">${text}</th>`).join('')}</tr></thead><tbody>${rows.map(row => `<tr><th scope="row">${row[0]}</th>${row.slice(1).map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 put('not-shown', `<h3>Not drawn on the map</h3><div class="table-scroll">${table(['Surface','What to verify'], notShown.map(([label,description,id,links]) => [label,`${description} ${unknowns([id])} <div class="evidence">${refs(links)}</div>`]))}</div>`);
-const deploymentRows = ['Execution and code','Inference','Connectivity'];
-put('deployments', `<table><thead><tr><th scope="col">Decision factor</th>${deployments.map(item => `<th scope="col"><small>${item.type}</small><strong>${item.title}</strong><span class="tag ${item.tone}">${item.outcome}</span></th>`).join('')}</tr></thead><tbody>${deploymentRows.map((label,index) => `<tr><th scope="row">${label}</th>${deployments.map(item => { const [description, status] = item.rows[index]; return `<td class="${status}">${annotate(description)}</td>`; }).join('')}</tr>`).join('')}</tbody><tfoot><tr><th scope="row">Sources</th>${deployments.map(item => `<td>${refs(item.refs)}</td>`).join('')}</tr></tfoot></table>`);
-put('deployments-mobile', deployments.map(item => `<details><summary>${item.title} <span>· ${item.outcome}</span></summary><div class="answer"><p>${item.type}</p><dl>${item.rows.map(([description], index) => `<div><dt>${deploymentRows[index]}</dt><dd>${annotate(description)}</dd></div>`).join('')}</dl><div class="evidence">${refs(item.refs)}</div></div></details>`).join(''));
-put('control-table', controls.map(([name, risk, evidence, links, ids]) => `<details><summary>${name}</summary><div class="answer"><p><strong>Risk:</strong> ${risk}</p><p>${evidence}</p><div class="evidence">${refs(links)} ${unknowns(ids)}</div></div></details>`).join(''));
+const deploymentRows = ['Where code lives','Where inference runs','Required egress','Private-only fit'];
+put('deployments', `<table><thead><tr><th scope="col">Decision factor</th>${deployments.map(item => `<th scope="col"><strong>${item.title}</strong><small>${item.type}</small></th>`).join('')}</tr></thead><tbody>${deploymentRows.map((label,index) => `<tr><th scope="row">${label}</th>${deployments.map(item => `<td>${annotate(item.rows[index])}</td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr><th scope="row">Sources</th>${deployments.map(item => `<td>${refs(item.refs)}</td>`).join('')}</tr></tfoot></table>`);
+put('deployments-mobile', deployments.map(item => `<details><summary>${item.title} <span>· ${item.type}</span></summary><div class="answer"><dl>${item.rows.map((description, index) => `<div><dt>${deploymentRows[index]}</dt><dd>${annotate(description)}</dd></div>`).join('')}</dl><div class="evidence">${refs(item.refs)}</div></div></details>`).join(''));
+put('control-table', `<ul class="control-list">${controls.map(([name, risk, evidence, links, ids]) => `<li><span>${risk}</span><span><strong>${name}:</strong> ${evidence}</span><span>${refs(links)} ${unknowns(ids)}</span></li>`).join('')}</ul>`);
 put('questions', questions.map(([question, answer, links, ids]) => `<details><summary>${question}</summary><div class="answer"><p>${answer}</p><div class="evidence">${refs(links)} ${unknowns(ids)}</div></div></details>`).join(''));
 put('assumption-list', `<table><thead><tr><th scope="col">ID</th><th scope="col">Assumption to confirm with Cognition</th></tr></thead><tbody>${assumptions.map(([id,title,detail,links]) => `<tr id="${id}" class="assumption"><th scope="row">${id}</th><td><details><summary>${title}</summary><p>${detail}</p><div class="evidence">${refs(links)}</div></details></td></tr>`).join('')}</tbody></table>`);
-const customerCard = ([name, area, detail, source]) => `<article class="card"><p class="eyebrow">${area}</p><h3>${name}</h3><p>${detail}</p>${refs([source])}</article>`;
-put('customers', customers.slice(0,4).map(customerCard).join(''));
-put('more-customers', customers.slice(4).map(customerCard).join(''));
-put('roadmap', useCases.map(item => `<article><p class="eyebrow">${item.timing}</p><h4>${item.name}</h4><p>${item.signoff}</p></article>`).join(''));
+const customerLine = ([name, , detail, source]) => `<li><strong>${name}</strong><span>${detail} ${refs([source])}</span></li>`;
+put('customers', customers.slice(0,4).map(customerLine).join(''));
+put('more-customers', customers.slice(4).map(customerLine).join(''));
+put('roadmap', useCases.map(item => `<li><p class="eyebrow">${item.timing}</p><h3>${item.name}</h3><p><strong>Sign-off:</strong> ${item.signoff}</p></li>`).join(''));
 put('one-pager', `<p class="eyebrow">ARCHITECTURE REVIEW BOARD / DECISION BRIEF</p><h3>Run a scoped sandbox pilot</h3>
-  <p><strong>Setup:</strong> Customer Dedicated Deployment separates planning in the Brain from execution in the Devbox. AWS PrivateLink can connect the deployment to configured bank services. Confirm the tenant’s data paths before expanding the pilot. ${refs(['deployment','private'])}</p>
-  <div class="two kit-grid"><div><h4>Pilot scope</h4><p>One deterministic failing test, one synthetic GitLab repo, one scoped Bot and one mirror. No production or deploy identity. Block Bot merges in GitLab; keep unverified integrations off for real tasks. ${refs(['first','gitlab'])}</p></div>
-  <div><h4>Success metrics</h4><p>One reviewable MR; red reproduced and green independently verified; zero unauthorized destinations; every change linked to a named reviewer and CI run. Compare manual vs assisted engineer review minutes and elapsed time; report the baseline, not a savings promise.</p></div>
-  <div><h4>Security sign-off sequence</h4><p>Network tests private paths and collects bank-side deny evidence (e.g. relevant VPC Flow Logs). IAM tests least privilege and revocation; AppSec checks CI, secrets and rollback; vendor risk reviews data terms and assurances. ${refs(['profiles','trust'])}</p></div>
-  <div><h4>Practice stopping a session</h4><p>During a sandbox run, stop the session, cut bank-side network access and revoke credentials. Document which actions take effect and when. Bring the results back to the board before expanding the pilot. ${unknowns(['A15'])}</p></div></div>`);
+  <p>Use Customer Dedicated Deployment with PrivateLink for configured bank services; verify the remaining paths before expanding. ${refs(['deployment','private'])}</p>
+  <div class="two kit-grid"><div><h4>Pilot scope</h4><p>One failing test, synthetic GitLab repo, scoped Bot and mirror. Block Bot merges in GitLab; no production access. ${refs(['first','gitlab'])}</p></div>
+  <div><h4>Success metrics</h4><p>One reviewable merge request, independent red-to-green CI, named reviewer, measured review time and no unauthorized destinations.</p></div>
+  <div><h4>Security sign-offs</h4><p>Network tests routes and collects bank deny evidence; IAM tests access; AppSec verifies CI and rollback; vendor risk reviews terms. ${refs(['profiles','trust'])}</p></div>
+  <div><h4>Stop drill</h4><p>Stop a running session, cut network access, revoke credentials and record containment time. ${unknowns(['A15'])}</p></div></div>`);
+const kit = $('one-pager');
+const kitText = [...kit.querySelectorAll('h3,h4,p')].map(element => element.textContent.trim()).join('\n\n');
+const kitSources = [...new Set([...kit.querySelectorAll('.cite')].map(link => link.href))].join('\n');
+$('kit-download').href = `data:text/plain;charset=utf-8,${encodeURIComponent(`${kitText}\n\nSources\n${kitSources}\n`)}`;
 
 let current = -1;
 let playing = null;
@@ -187,7 +191,8 @@ function selectSetup(id) {
   else drawAlternative(id, scenario);
   syncStep();
 }
-const drawRoute = ids => {
+const drawRoute = (ids, systems = []) => {
+  mapPanel.querySelectorAll('[data-system]').forEach(node => node.classList.toggle('pilot-system', systems.includes(node.dataset.system)));
   document.querySelectorAll('[data-hop]').forEach(group => {
     const active = ids.includes(group.dataset.hop);
     group.classList.toggle('active', active);
@@ -242,13 +247,13 @@ function togglePlay() {
 }
 $('map-next').addEventListener('click', nextStep);
 $('map-play').addEventListener('click', togglePlay);
-const score = (value, label) => `<span class="score">${label} <b>${value}/5</b></span>`;
+const score = (value, label) => `<span class="score">${label} <meter min="0" max="5" value="${value}" aria-hidden="true"></meter> <b>${value}/5</b></span>`;
 put('use-list', useCases.map((item,index) => `<button type="button" class="case-button" data-case="${index}" aria-pressed="${index===0}"><span class="eyebrow">0${index+1} ${item.tag ? `· ${item.tag}` : ''}</span><strong>${item.name}</strong><span class="scores">${item.scores.map((value,i) => score(value,['Risk','Effort','Payoff'][i])).join('')}</span></button>`).join(''));
 function showUse() {
   const item = useCases[useIndex];
   document.querySelectorAll('.case-button').forEach((button, index) => button.setAttribute('aria-pressed', index === useIndex));
   const resources = hops.filter(hop => item.hops.includes(hop.id) && ['05','06','07'].includes(hop.id)).map(hop => `<li>${hop.to} — ${annotate(hop.transport)}</li>`).join('');
-  put('use-detail', `<div><p class="eyebrow">PILOT SCOPE</p><h3>${item.name}</h3><p>${item.scope}</p><div class="evidence">${refs(item.refs)}</div><a class="button primary" href="#architecture">View highlighted routes on the map&nbsp;↑</a></div><div><h4>Systems & private endpoints</h4><ul>${resources}</ul><p>Bot intake, Brain/session and model paths are still unverified. ${unknowns(['A1','A2','A3','A4'])}</p><h4>Data moved</h4><p>${item.moves}</p><h4>Human review / CI gate</h4><p>${item.gate}</p></div>`);
+  put('use-detail', `<div><h3>${item.name}</h3><p>${item.scope}</p><div class="evidence">${refs(item.refs)}</div><a class="button primary" href="#architecture">View highlighted routes on the map&nbsp;↑</a></div><div><h4>Human review / CI gate</h4><p>${item.gate}</p><details><summary>Systems and data moved</summary><div class="answer"><ul>${resources}</ul><p>${item.moves}</p><p>Bot intake, Brain/session and model paths remain unverified. ${unknowns(['A1','A2','A3','A4'])}</p></div></details></div>`);
 }
 function showPilotOnMap() {
   selectSetup('dedicated');
@@ -257,27 +262,20 @@ function showPilotOnMap() {
   syncStep();
   const item = useCases[useIndex];
   put('flow-detail', `<p><strong>Selected pilot:</strong> ${item.name}. Step starts the failing-test walkthrough.</p>`);
-  drawRoute(item.hops);
+  const endpoints = {'01':['slack','bot'],'02':['bot','brain'],'03':['brain','devbox'],'04':['brain','model'],'05':['devbox','git'],'06':['devbox','artifacts'],'07':['devbox','ticket'],'08':['devbox','cloud'],'09':['git','ci']};
+  drawRoute(item.hops, item.hops.flatMap(id => endpoints[id]));
 }
 $('use-list').addEventListener('click', event => {
   const button = event.target.closest('[data-case]');
   if (!button) return;
   useIndex = Number(button.dataset.case);
   showUse();
+  showPilotOnMap();
 });
 $('use-detail').addEventListener('click', event => {
   if (!event.target.closest('a[href="#architecture"]')) return;
   showPilotOnMap();
 });
-const tabs = [...document.querySelectorAll('#review [role="tab"]')];
-function selectTab(tab) {
-  for (const candidate of tabs) {
-    const selected = candidate === tab;
-    candidate.setAttribute('aria-selected', selected);
-    candidate.tabIndex = selected ? 0 : -1;
-    $(candidate.getAttribute('aria-controls')).hidden = !selected;
-  }
-}
 function bindTabs(group, select) {
 for (const [index, tab] of group.entries()) {
   tab.addEventListener('click', () => select(tab));
@@ -295,25 +293,29 @@ for (const [index, tab] of group.entries()) {
   });
 }
 }
-bindTabs(tabs, selectTab);
 bindTabs(setupTabs, tab => selectSetup(tab.dataset.setup));
-function revealReviewTarget() {
-  const id = window.location.hash.slice(1);
-  const target = $(id);
-  const panel = target?.closest('#review [role="tabpanel"]');
-  if (!panel) return;
-  selectTab($(panel.getAttribute('aria-labelledby')));
-  if (target.classList.contains('assumption')) {
-    $('confirmation-register').open = true;
-    target.querySelector('details').open = true;
-  }
+const storyMenu = $('story-menu');
+const desktopNav = window.matchMedia('(min-width: 768px)');
+const syncStoryMenu = () => { storyMenu.open = desktopNav.matches; };
+desktopNav.addEventListener('change', syncStoryMenu);
+syncStoryMenu();
+storyMenu.addEventListener('click', event => {
+  if (desktopNav.matches || !event.target.closest('a')) return;
+  storyMenu.open = false;
+  storyMenu.querySelector('summary').focus({ preventScroll:true });
+});
+function revealAssumption() {
+  const target = $(window.location.hash.slice(1));
+  if (!target?.classList.contains('assumption')) return;
+  $('confirmation-register').open = true;
+  target.querySelector('details').open = true;
   target.scrollIntoView();
 }
-window.addEventListener('hashchange', revealReviewTarget);
+window.addEventListener('hashchange', revealAssumption);
 document.addEventListener('click', event => {
-  if (window.location.hash && event.target.closest('a')?.getAttribute('href') === window.location.hash) revealReviewTarget();
+  if (window.location.hash && event.target.closest('a')?.getAttribute('href') === window.location.hash) revealAssumption();
 });
-revealReviewTarget();
 $('print').addEventListener('click', () => window.print());
 selectSetup('dedicated');
 showUse();
+revealAssumption();

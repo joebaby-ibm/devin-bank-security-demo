@@ -8,14 +8,14 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="How Devin works inside a bank">
   <meta property="og:description" content="Follow a Devin task from Slack to GitLab. See where the Brain plans, the Devbox runs code, and the bank reviews the fix.">
-  <meta property="og:image" content="https://environments-careers-battery-concept.trycloudflare.com/share-preview.png">
+  <meta property="og:image" content="https://joebaby-ibm.github.io/devin-bank-security-demo/share-preview.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Network diagram connecting Slack, Devin Bot, Brain, Devbox, AI models, and bank systems.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="How Devin works inside a bank">
   <meta name="twitter:description" content="Follow a Devin task from Slack to GitLab. See where the Brain plans, the Devbox runs code, and the bank reviews the fix.">
-  <meta name="twitter:image" content="https://environments-careers-battery-concept.trycloudflare.com/share-preview.png">
+  <meta name="twitter:image" content="https://joebaby-ibm.github.io/devin-bank-security-demo/share-preview.png">
   <meta name="twitter:image:alt" content="Network diagram connecting Slack, Devin Bot, Brain, Devbox, AI models, and bank systems.">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./style.css">
@@ -26,7 +26,7 @@
   <header class="site-header">
     <div class="shell header-inner">
       <a class="brand" href="#architecture">Devin for banks</a>
-      <nav aria-label="Main"><a href="#review">Review notes</a></nav>
+      <nav aria-label="Main"><a href="#review">Bank rollout guide</a></nav>
     </div>
   </header>
   <main id="main">
@@ -49,50 +49,55 @@
       <details class="ledger" id="map-technical"><summary>Technical detail and sources for the map</summary><div id="map-references" class="answer evidence"></div><div id="ledger" class="table-scroll"></div><div id="not-shown"></div></details>
       </div>
     </section>
-    <section class="shell review" id="review" aria-labelledby="review-title">
-      <h2 id="review-title">Review notes</h2>
-      <div role="tablist" aria-label="Review notes">
-        <button type="button" role="tab" id="tab-deployment" aria-controls="deployment" aria-selected="true" tabindex="0">Deployment</button>
-        <button type="button" role="tab" id="tab-controls" aria-controls="controls" aria-selected="false" tabindex="-1">Controls</button>
-        <button type="button" role="tab" id="tab-ciso" aria-controls="ciso" aria-selected="false" tabindex="-1">CISO questions</button>
-        <button type="button" role="tab" id="tab-use-cases" aria-controls="use-cases" aria-selected="false" tabindex="-1">Pilot plan</button>
-        <button type="button" role="tab" id="tab-assumptions" aria-controls="assumptions" aria-selected="false" tabindex="-1">Open questions</button>
-        <button type="button" role="tab" id="tab-champion" aria-controls="champion" aria-selected="false" tabindex="-1">Champion Kit</button>
-      </div>
-      <section id="deployment" class="review-panel" role="tabpanel" aria-labelledby="tab-deployment" tabindex="0">
-        <div class="section-head"><h2>Where can Devin run?</h2><p>Compare where Devin plans and executes the work, and how it connects to your systems.</p></div>
+    <section class="shell review" id="review" aria-label="Bank rollout guide">
+      <nav class="story-nav" aria-label="On this page">
+        <details id="story-menu">
+          <summary>On this page</summary>
+          <div class="story-links"><a href="#deployment">Deployment</a><a href="#controls">Controls</a><a href="#ciso">CISO questions</a><a href="#use-cases">Use cases</a><a href="#customer-examples">Customers</a><a href="#first-30-days">First 30 days</a><a href="#champion">Champion Kit</a><a href="#assumptions">To confirm</a></div>
+        </details>
+      </nav>
+      <section id="deployment" class="story-section" aria-labelledby="deployment-heading">
+        <div class="section-head"><h2 id="deployment-heading">Where can Devin run?</h2><p>Compare where the code and inference live, what connects out, and what the bank still needs to verify.</p></div>
         <div id="deployments" class="deploy-grid"></div>
         <div id="deployments-mobile" class="questions deploy-mobile"></div>
       </section>
-      <section id="controls" class="review-panel" role="tabpanel" aria-labelledby="tab-controls" tabindex="0" hidden>
-        <div class="section-head"><h2>How does the bank stay in control?</h2><p>See what each control covers and how to check it during a pilot.</p></div>
-        <div id="control-table" class="questions"></div>
+      <section id="controls" class="story-section" aria-labelledby="controls-heading">
+        <div class="section-head"><h2 id="controls-heading">How does the bank stay in control?</h2><p>Match each risk to a control and the evidence to check.</p></div>
+        <div id="control-table"></div>
       </section>
-      <section id="ciso" class="review-panel" role="tabpanel" aria-labelledby="tab-ciso" tabindex="0" hidden>
-        <div class="section-head"><h2>What should security ask?</h2></div>
+      <section id="ciso" class="story-section" aria-labelledby="ciso-heading">
+        <div class="section-head"><h2 id="ciso-heading">Questions your CISO will ask</h2><p>Open any question for the short answer and its sources.</p></div>
         <div id="questions" class="questions"></div>
       </section>
-      <section id="use-cases" class="review-panel" role="tabpanel" aria-labelledby="tab-use-cases" tabindex="0" hidden>
-        <div class="section-head"><h2>What should we try first?</h2><p>Compare five pilot tasks. Scores are illustrative bank judgments, not Cognition benchmarks.</p></div>
+      <section id="use-cases" class="story-section" aria-labelledby="use-heading">
+        <div class="section-head"><h2 id="use-heading">What should we try first?</h2><p>Choose a task to highlight its routes on the Dedicated map; scores are illustrative, not Cognition benchmarks.</p></div>
         <div id="use-list" class="use-list"></div>
         <div id="use-detail" class="use-detail" aria-live="polite"></div>
-        <div class="subsection"><h3>What financial-services teams have done</h3><p>These examples show adoption and reported outcomes, not evidence of this demo’s routing or expected pilot results.</p><div id="customers" class="two"></div><details class="ledger"><summary>More financial-services examples</summary><div id="more-customers" class="two"></div></details></div>
-        <div class="subsection"><h3>The first 30 days</h3><p>Start in an approved sandbox, try one task at a time, and review each change before expanding the pilot.</p><div id="roadmap" class="roadmap"></div></div>
       </section>
-      <section id="assumptions" class="review-panel" role="tabpanel" aria-labelledby="tab-assumptions" tabindex="0" hidden>
-        <div class="section-head"><h2>To confirm with Cognition</h2><p><a href="./ASSUMPTIONS.md" download>Download the register&nbsp;↓</a></p></div>
+      <section id="customer-examples" class="story-section" aria-labelledby="customers-heading">
+        <div class="section-head"><h2 id="customers-heading">What financial-services teams have done</h2><p>These are reported outcomes and examples of adoption, not routing evidence or pilot forecasts.</p></div>
+        <ul id="customers" class="customer-list"></ul>
+        <details class="ledger"><summary>More financial-services examples</summary><ul id="more-customers" class="customer-list"></ul></details>
+      </section>
+      <section id="first-30-days" class="story-section" aria-labelledby="roadmap-heading">
+        <div class="section-head"><h2 id="roadmap-heading">The first 30 days</h2><p>Use this example schedule for a sandbox pilot; get each sign-off before moving on.</p></div>
+        <ol id="roadmap" class="roadmap"></ol>
+      </section>
+      <section id="champion" class="story-section kit-wrap" aria-labelledby="champion-heading">
+        <div class="section-head"><h2 id="champion-heading">Champion Kit</h2><p>Forward this one-page proposal to the review board.</p></div>
+        <article id="one-pager" class="one-pager"></article>
+        <div class="kit-actions"><button id="print" type="button" class="primary">Print / save one-page PDF</button><a id="kit-download" class="button" download="DEVIN-PILOT-BRIEF.txt">Download the brief&nbsp;↓</a><a href="./TALK_TRACK.md" download>Talk track&nbsp;↓</a><a href="./SOURCES.md" download>Source register&nbsp;↓</a></div>
+      </section>
+      <section id="assumptions" class="story-section" aria-labelledby="confirm-heading">
+        <div class="section-head"><h2 id="confirm-heading">To confirm with Cognition</h2><p>Resolve these for the bank’s tenant before moving beyond the sandbox.</p></div>
         <ul class="confirmation-list">
           <li><strong>Connections:</strong> tenant routes and identities for Slack, the Bot handoff, Brain–Devbox, and bank endpoints.</li>
           <li><strong>Model inference:</strong> model selection, regions, prompt contents, retention, and failover.</li>
           <li><strong>Operational controls:</strong> access revocation, audit coverage, support access, incident notice, and recovery.</li>
-          <li><strong>Deployment scope:</strong> policy coverage, Outposts availability, and eligibility for the federal air-gapped beta.</li>
+          <li><strong>Deployment scope:</strong> Outposts and policy coverage, air-gapped beta eligibility, and the AWS Transform-to-GitLab handoff.</li>
         </ul>
         <details id="confirmation-register"><summary>Detailed confirmation register</summary><div id="assumption-list"></div></details>
-      </section>
-      <section id="champion" class="review-panel kit-wrap" role="tabpanel" aria-labelledby="tab-champion" tabindex="0" hidden>
-        <div class="section-head"><h2>Take the decision to your review board</h2><p><a href="./TALK_TRACK.md" download>Download the talk track&nbsp;↓</a> · <a href="./SOURCES.md" download>Download the source register&nbsp;↓</a></p></div>
-        <article id="one-pager" class="one-pager"></article>
-        <button id="print" type="button" class="primary print-action">Print / save one-page PDF</button>
+        <p class="register-download"><a href="./ASSUMPTIONS.md" download>Download the register&nbsp;↓</a></p>
       </section>
     </section>
   </main>

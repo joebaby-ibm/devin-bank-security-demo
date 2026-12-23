@@ -8,10 +8,10 @@
 
 “Use Step to follow the Slack request: one failure, one fixture, and a merge request. The Bot starts a session. The Brain plans the work, and the Devbox runs commands and tests. Pause at inference: the Brain sends a prompt to a model and gets an answer it can use to plan the next step. A prompt can include code, test output, or logs. Finally, bank CI checks the fix and a human decides whether to merge.”
 
-### 1:30–2:15 · Qualify the deployment
+### 1:30–2:15 · Pick a setup and scope the review
 
-“Open the Deployment tab. Enterprise Cloud is shared, and Customer Dedicated Deployment is single-tenant. Outposts is another way to run execution on customer-managed workers, with planning and inference still in Devin’s cloud. Use ‘To confirm with Cognition’ to check what applies to your setup: tenant connections, the model endpoint and data handling, and what happens when you stop a running session.”
+“Flip to Outposts to show the worker on bank infrastructure, or AWS Transform for mainframe to trace a COBOL function to a reviewed change. Then scroll to Deployment to compare where code and inference live and what connects out. Controls and the ten CISO questions show what to verify. The AWS Transform-to-GitLab handoff is this bank’s proposed workflow, not an automatic export.”
 
 ### 2:15–3:00 · Give the champion a next step
 
-“This demo picks an existing failing test because the work is small and the result is easy to verify. Capture the before-and-after test results, reviewer, and review time. Then try a dependency patch, a small ticket, or a noncritical migration with the relevant sign-off. Print the one-pager to propose a scoped sandbox pilot and agree on what the bank needs to validate before expanding it.”
+“Select a Use case to light up its systems and routes on the Dedicated map. This demo picks a failing test because it’s small and checkable. Customer examples show what teams did, not what this bank should expect. Use First 30 days to agree on sign-offs, forward the Champion Kit, and end with what to confirm about this tenant before expanding.”
