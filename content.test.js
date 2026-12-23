@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { assumptions, controls, customers, deployments, hops, questions, sources, steps, useCases } from './content.js';
+import { assumptions, controls, customers, deployments, hops, notShown, questions, sources, steps, useCases } from './content.js';
 
 test('all vendor references and approval blockers resolve in the app and download registers', () => {
   const sourceRegister = readFileSync(new URL('./SOURCES.md', import.meta.url), 'utf8');
@@ -14,6 +14,7 @@ test('all vendor references and approval blockers resolve in the app and downloa
     ...questions.map(([, , refs, assumptions]) => ({ refs, assumptions })),
     ...assumptions.map(([, , , refs]) => ({ refs })),
     ...customers.map(([, , , key]) => ({ refs: [key] })),
+    ...notShown.map(([, , id, refs]) => ({ refs, assumptions: [id] })),
   ];
   for (const { refs, assumptions: ids = [] } of records) {
     for (const key of refs) assert.ok(sources[key], `unknown source ${key}`);
@@ -21,6 +22,7 @@ test('all vendor references and approval blockers resolve in the app and downloa
   }
   for (const [, url] of Object.values(sources)) assert.ok(sourceRegister.includes(`(${url})`), url);
   for (const id of assumptionIds) assert.ok(assumptionRegister.includes(`| ${id} |`), id);
+  for (const match of JSON.stringify([hops, deployments]).matchAll(/\{(A\d+)\}/g)) assert.ok(assumptionIds.has(match[1]), match[1]);
 });
 
 test('the shared diagram contains each flow and use-case hop and never claims a private model route', () => {
@@ -32,5 +34,8 @@ test('the shared diagram contains each flow and use-case hop and never claims a 
   }
   assert.deepEqual(hops.filter(hop => hop.route === 'private').map(hop => hop.to), ['GitLab Self-Managed', 'Artifact repository']);
   assert.equal(useCases.length, 5);
-  assert.equal(useCases[0].tag, 'RECOMMENDED FIRST');
+  assert.equal(useCases[0].tag, 'THIS DEMO’S PICK');
+  assert.equal(hops.find(hop => hop.id === '04').route, 'stop');
+  assert.match(hops.find(hop => hop.id === '04').transport, /Assume public until proven private/);
+  assert.doesNotMatch(JSON.stringify(hops), /443\?|TCP 443 proposed|port TBD/);
 });

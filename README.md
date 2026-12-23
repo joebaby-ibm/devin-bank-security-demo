@@ -1,4 +1,4 @@
-# Devin for banks: Private by design?
+# Devin for banks: Private paths first
 
 Interactive, source-backed portfolio demo for a cloud/platform director or security architect. This application simulates network paths; it does not contact Devin, Slack, GitLab, or any bank resource. Its only external links are user-initiated references and the feedback link.
 

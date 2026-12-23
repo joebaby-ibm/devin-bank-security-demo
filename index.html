@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="An interactive, source-backed security architecture walkthrough for regulated engineering teams.">
-  <title>Devin for Banks — Private by Design?</title>
+  <title>Devin for Banks — Private paths first</title>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.js"></script>
 </head>
@@ -13,40 +13,42 @@
   <header class="site-header">
     <div class="shell header-inner">
       <a class="brand" href="#top"><span class="brand-icon" aria-hidden="true">◆</span> Devin <span class="brand-divider"></span><span class="brand-context">Bank security demo</span></a>
-      <nav aria-label="Main"><a href="#architecture">Architecture</a><a href="#deployment">Deployment</a><a href="#use-cases">Pilots</a><a href="#champion" class="nav-kit">Champion kit ↗</a></nav>
+      <nav aria-label="Main"><a href="#architecture">Architecture</a><a href="#deployment">Deployment</a><a href="#use-cases">Pilots</a><a href="#champion" class="nav-kit">Champion kit&nbsp;↗</a></nav>
     </div>
   </header>
   <main id="main">
     <section class="hero shell" id="top" aria-labelledby="title">
       <p class="eyebrow"><span class="status-dot"></span> ARCHITECTURE BRIEFING <span class="hero-slash">/</span> FINANCIAL SERVICES</p>
-      <h1 id="title">Private by design<span>?</span></h1>
-      <p class="lede">Follow a Devin Bot from request to merge request. See what stays on private endpoints, where the evidence stops, and what a bank must verify before it pilots.</p>
+      <h1 id="title">Private paths first<span>.</span></h1>
+      <p class="lede"><strong>Approve a synthetic-only pilot. Bank code waits on four private-path proofs:</strong> intake and access, Bot session handoff, Brain–Devbox transport, and inference.</p>
       <div class="hero-actions"><a class="button primary" href="#architecture">▶&nbsp; Walk through a task</a><a class="button" href="#assumptions">View approval blockers ↘</a></div>
-      <div class="brief" aria-label="Executive summary">
-        <article><span class="eyebrow">01 / DOCUMENTED</span><strong>Private access to bank tools</strong><p>Customer Dedicated Deployment documents AWS PrivateLink for internal resources. <a href="https://docs.devin.ai/enterprise/deployment/dedicated_saas_private_networking">Docs ↗</a></p></article>
-        <article><span class="eyebrow">02 / NOT YET PROVEN</span><strong>End-to-end private paths</strong><p>The Brain stays in Cognition’s Cloud. Verify every control-plane and model route before permitting bank code. <a href="https://docs.devin.ai/enterprise/deployment/overview">Docs ↗</a></p></article>
-        <article><span class="eyebrow">03 / RECOMMENDED</span><strong>Start with one failing test</strong><p>One synthetic repo, one known failure, human approval, and independently verified CI. <a href="https://docs.devin.ai/get-started/first-run">Pilot guidance ↗</a></p></article>
-      </div>
+      <ul class="status-row" aria-label="Private-path verdict">
+        <li><b>GitLab and artifacts</b><a href="https://docs.devin.ai/enterprise/deployment/dedicated_saas_private_networking">PrivateLink documented&nbsp;↗</a></li>
+        <li><b>Bot session handoff</b><a href="#A2">Private route unproven&nbsp;·&nbsp;A2</a></li>
+        <li><b>Brain ↔ Devbox</b><a href="#A3">Private route unproven&nbsp;·&nbsp;A3</a></li>
+        <li><b>Inference</b><a href="#A4">Assume public&nbsp;·&nbsp;A4</a></li>
+        <li><b>Slack intake / UI</b><a href="#A1">Not approved as private&nbsp;·&nbsp;A1</a></li>
+      </ul>
     </section>
     <div class="section-wrap shell" id="architecture">
-      <div class="section-head"><p class="eyebrow">01 / ARCHITECTURE</p><h2>Where the trust boundaries are</h2><p>Illustrative Customer Dedicated Deployment on AWS. PrivateLink covers bank resource access, not every relationship shown. <a href="https://docs.devin.ai/enterprise/deployment/dedicated_saas_private_networking">Private networking docs ↗</a></p></div>
+      <div class="section-head"><p class="eyebrow">01 / ARCHITECTURE</p><h2>Where the trust boundaries are</h2><p>Illustrative Customer Dedicated Deployment on AWS. PrivateLink covers bank resource access, not every relationship shown. <a href="https://docs.devin.ai/enterprise/deployment/dedicated_saas_private_networking">Private networking docs&nbsp;↗</a></p></div>
       <div class="map-panel">
-        <div class="map-top"><span class="eyebrow">NETWORK MAP <span class="map-sep">/</span> <span id="map-mode">ALL CONNECTIONS</span></span><div class="map-actions"><button id="map-play" type="button">▶ Play</button><button id="map-next" type="button">Step →</button><a href="#flow">Hop details ↓</a></div><span class="tag warning">Bank approval pending</span></div>
-        <div class="diagram-scroll" tabindex="0" role="region" aria-label="Scrollable network diagram"><div id="diagram"></div></div>
-        <div class="legend"><span><i class="line"></i> Documented private transport</span><span><i class="line dashed"></i> Private path unverified</span><span><i class="line dotted"></i> Bank-local design / logical handoff</span><span><i class="line selected"></i> Active route</span></div>
+        <div class="map-top"><span class="eyebrow">NETWORK MAP <span class="map-sep">/</span> <span id="map-mode">OVERVIEW</span></span><div class="map-actions"><button id="map-play" type="button">▶ Play</button><button id="map-next" type="button">Step →</button><button id="map-all" type="button" aria-pressed="false">Label all hops</button><a href="#flow">Hop details&nbsp;↓</a></div></div>
+        <div id="diagram"></div><div id="mobile-diagram"></div>
+        <div class="legend"><strong>2 of 9 hops have documented private connectivity patterns, not verified tenant paths.</strong><span><i class="line"></i> PrivateLink pattern</span><span><i class="line dashed"></i> Unverified</span><span><i class="line blocked"></i> Not approved as private</span><span><i class="line dotted"></i> Logical / bank design</span><span><i class="line selected"></i> Active route</span></div>
       </div>
       <section class="flow" id="flow" aria-labelledby="flow-title">
-        <div class="section-head"><p class="eyebrow">02 / REQUEST FLOW</p><h2 id="flow-title">From red test to reviewed change</h2><p>Simulated walkthrough only. Use a synthetic trigger and repo; hold production traffic until the open paths are verified. The documented Slack Bot integration is not assumed private; Microsoft Teams is documented for Devin sessions, not assumed equivalent for Bots. <a href="https://docs.devin.ai/work-with-devin/bots/slack">Slack ↗</a> · <a href="https://docs.devin.ai/integrations/microsoft-teams">Teams ↗</a></p></div>
+        <div class="section-head"><p class="eyebrow">02 / REQUEST FLOW</p><h2 id="flow-title">From red test to reviewed change</h2><p>Follow a synthetic Slack task; each step highlights the corresponding hop on the shared map.</p></div>
         <div class="flow-grid">
           <div class="flow-left"><div id="steps" aria-label="Request steps"></div><div class="transport"><button class="primary" type="button" id="play">▶ Play</button><button type="button" id="prev">← Previous</button><button type="button" id="next">Next →</button></div></div>
           <div class="flow-detail" id="flow-detail" aria-live="polite"></div>
         </div>
       </section>
-      <details class="ledger"><summary>Inspect every connection: direction, transport, identity and payload</summary><div id="ledger" class="table-scroll"></div></details>
+      <details class="ledger"><summary>Inspect connections, open questions, and paths not shown</summary><div id="ledger" class="table-scroll"></div><div id="not-shown"></div></details>
     </div>
     <section class="shell section-wrap" id="deployment">
       <div class="section-head"><p class="eyebrow">03 / DEPLOYMENT</p><h2>Private Git does not mean private inference</h2><p>Compare the options on the bank’s actual requirement: no source code or customer data across the public internet.</p></div>
-      <div id="deployments" class="three"></div>
+      <div id="deployments" class="deploy-grid"></div>
     </section>
     <section class="shell section-wrap" id="controls">
       <div class="section-head"><p class="eyebrow">04 / SECURITY CONTROLS</p><h2>Map controls to the risks they answer</h2><p>Product capabilities are a starting point. The right column is evidence the bank should ask to see.</p></div>
@@ -60,19 +62,19 @@
       <div class="section-head"><p class="eyebrow">06 / PILOT SEQUENCE</p><h2>Start with work that has a clear answer</h2><p>Each pilot uses the network map above. Select one to compare the data, entry points and human gates. Scores are illustrative bank judgments (1 low, 5 high), not Cognition benchmarks.</p></div>
       <div id="use-list" class="use-list"></div>
       <div id="use-detail" class="use-detail" aria-live="polite"></div>
-      <div class="subsection"><h3>What other banks have done</h3><div id="customers" class="two"></div></div>
+      <div class="subsection"><h3>What financial-services teams have done</h3><p>These examples show adoption and reported outcomes, not evidence of this demo’s routing or expected pilot results.</p><div id="customers" class="two"></div><details class="ledger"><summary>More financial-services examples</summary><div id="more-customers" class="two"></div></details></div>
       <div class="subsection"><h3>The first 30 days</h3><p>Illustrative sequence after a synthetic-only lab is authorized. No auto-merge, production access, or scope expansion without sign-off.</p><div id="roadmap" class="roadmap"></div></div>
     </section>
     <section class="shell section-wrap" id="assumptions">
-      <div class="section-head"><p class="eyebrow">APPROVAL REGISTER</p><h2>Assumptions to confirm with Cognition</h2><p>Unverified routes and claims are not deployment permissions. <a href="./ASSUMPTIONS.md" download>Download the register ↓</a></p></div>
-      <div id="assumption-list" class="questions"></div>
+      <div class="section-head"><p class="eyebrow">APPROVAL REGISTER</p><h2>Assumptions to confirm with Cognition</h2><p>Unverified routes and claims are not deployment permissions. <a href="./ASSUMPTIONS.md" download>Download the register&nbsp;↓</a></p></div>
+      <div id="assumption-list"></div>
     </section>
     <section class="shell section-wrap kit-wrap" id="champion">
-      <div class="section-head"><p class="eyebrow">07 / CHAMPION KIT</p><h2>Give your review board a decision, not a promise</h2><p><a href="./TALK_TRACK.md" download>Download the 3-minute talk track ↓</a> · <a href="./SOURCES.md" download>Download the claim/source register ↓</a></p></div>
+      <div class="section-head"><p class="eyebrow">07 / CHAMPION KIT</p><h2>Give your review board a decision, not a promise</h2><p><a href="./TALK_TRACK.md" download>Download the 3-minute talk track&nbsp;↓</a> · <a href="./SOURCES.md" download>Download the claim/source register&nbsp;↓</a></p></div>
       <article id="one-pager" class="one-pager"></article>
       <button id="print" type="button" class="primary print-action">Print / save one-page PDF</button>
     </section>
   </main>
-  <footer class="shell footer"><span>Independent portfolio demo · simulated traffic · no Cognition affiliation implied</span><a href="https://app.devin.ai/sessions/b3aa5eed62f34b519de4a17a421115f0">Request changes ↗</a></footer>
+  <footer class="shell footer">Independent portfolio demo · simulated traffic · no Cognition affiliation implied</footer>
 </body>
 </html>
