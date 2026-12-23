@@ -58,3 +58,15 @@ test('the network map precedes the supporting review tabs and their downloads', 
   }
   for (const file of ['ASSUMPTIONS.md','SOURCES.md','TALK_TRACK.md']) assert.ok(html.includes(`href="./${file}" download`));
 });
+
+test('the page has subpath-safe assets and a 1200×630 link preview', () => {
+  const html = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
+  const preview = readFileSync(new URL('./share-preview.png', import.meta.url));
+  assert.equal(preview.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  assert.deepEqual([preview.readUInt32BE(16), preview.readUInt32BE(20)], [1200, 630]);
+  assert.match(html, /property="og:image" content="\.\/share-preview\.png"/);
+  assert.match(html, /name="twitter:image" content="\.\/share-preview\.png"/);
+  assert.match(html, /rel="icon"[^>]+href="\.\/favicon\.svg"/);
+  assert.match(html, /href="\.\/style\.css"/);
+  assert.match(html, /src="\.\/app\.js"/);
+});

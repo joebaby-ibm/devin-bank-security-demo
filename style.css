@@ -38,9 +38,10 @@ h1{font-size:clamp(2.3rem,5.5vw,4rem);letter-spacing:-.055em}
 .flow-detail h3 span{font-size:.81rem;color:var(--muted);font-variant-numeric:tabular-nums;margin-right:.36rem;white-space:nowrap}
 .flow-detail p{font-size:.89rem;max-width:760px}
 .map-notes{padding-block:.62rem 1rem;border-top:1px solid var(--border);font-size:.87rem}
-#diagram{padding:.2rem .7rem .45rem}
+#diagram{display:none;padding:.2rem .7rem .45rem}
 #diagram svg,#mobile-diagram svg{display:block;width:100%;height:auto}
-#mobile-diagram{display:none}
+#mobile-diagram{max-width:460px;padding:0 .3rem .4rem;margin-inline:auto}
+#mobile-diagram .node-sub{font-size:11.5px}
 .zone{fill:#f5f6f9;stroke:#d9dfe8}
 .zone.tenant{fill:#edf0f6;stroke-dasharray:4 4}
 .zone-title{fill:var(--ink);font-size:14px;font-weight:730}
@@ -143,12 +144,13 @@ td{color:var(--body)}
 .confirmation-list{display:grid;gap:.35rem;padding-inline-start:1.2rem}
 .footer{border-top:1px solid var(--border);padding:1rem 0 1.5rem;display:flex;justify-content:space-between;gap:.5rem;font-size:.78rem;color:var(--muted)}
 @media(max-width:850px){.use-list,.roadmap{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:768px){
+  #diagram{display:block}
+  #mobile-diagram{display:none}
+}
 @media(max-width:768px){
-  #diagram{display:none}
   .deploy-grid{display:none}
   .deploy-mobile{display:grid}
-  #mobile-diagram{display:block;max-width:460px;padding:0 .3rem .4rem;margin-inline:auto}
-  #mobile-diagram .node-sub{font-size:11.5px}
 }
 @media(max-width:660px){
   .shell{width:calc(100% - 1.5rem)}
